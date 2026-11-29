@@ -1,16 +1,35 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   ArrowRight,
-  ShieldCheck,
-  Clock,
-  Scale,
-  Lock,
-  FileSearch,
   Landmark,
+  CreditCard,
+  Send,
+  HandCoins,
+  PiggyBank,
+  ShieldCheck,
+  ArrowLeftRight,
+  Lock,
+  CheckCircle2,
+  Building2,
+  Calculator,
+  BookOpen,
+  Mail,
+  User,
+  BarChart3,
+  PieChart,
+  Check,
+  Menu,
+  X,
 } from "lucide-react";
-
 import { PageShell } from "@/components/page-shell";
+import { BankHeroIllustration } from "@/components/bank-hero-illustration";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Accordion,
   AccordionContent,
@@ -18,512 +37,620 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  FAQS,
-  IMMEDIATE_STEPS,
-  PROCESS,
-  SERVICES,
-  STATS,
-  TESTIMONIALS,
+  BANK_SERVICES,
+  BANKING_FAQS,
+  BANKING_GUIDES,
+  CUSTOMER_SEGMENTS,
+  NAV,
+  ONBOARDING_STEPS,
 } from "@/lib/site-data";
-import heroImage from "@/assets/hero-operations.jpg";
-import teamImage from "@/assets/team-boardroom.jpg";
-import forensicsImage from "@/assets/service-forensics.jpg";
-import consultationImage from "@/assets/service-consultation.jpg";
-import legalImage from "@/assets/service-legal.jpg";
-import reliefImage from "@/assets/client-relief.jpg";
+import { formatMoney, useBanking } from "@/lib/banking/store";
 
 export const Route = createFileRoute("/")({
-  component: Home,
+  component: BankingHomePage,
   head: () => ({
     meta: [
-      { title: "Summit Financial Recovery — Recover Funds Lost to Fraud" },
+      { title: "Summit Bank — Personal, Business & Digital Banking" },
       {
         name: "description",
         content:
-          "Summit Financial Recovery files chargebacks, wire recalls, crypto traces and regulatory complaints to recover money lost to investment, crypto and bank fraud.",
-      },
-      {
-        property: "og:title",
-        content: "Summit Financial Recovery — Recover Funds Lost to Fraud",
-      },
-      {
-        property: "og:description",
-        content:
-          "Former bank fraud investigators pursuing chargebacks, wire recalls and blockchain tracing across 46 jurisdictions.",
-      },
-      { property: "og:url", content: "/" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FinancialService",
-          name: "Summit Financial Recovery",
-          description:
-            "Fund recovery firm handling chargebacks, wire recalls, crypto tracing and regulatory escalation for victims of financial fraud.",
-          areaServed: "Worldwide",
-          telephone: "+1-302-555-0148",
-        }),
+          "Open checking, savings, business, and multi-currency accounts online. Instant transfers, cards, loans, bill payments, and 24/7 digital banking.",
       },
     ],
   }),
 });
 
-const SERVICE_IMAGES: Record<string, string> = {
-  chargeback: consultationImage,
-  "investment-fraud": teamImage,
-  crypto: forensicsImage,
-  wire: reliefImage,
-  romance: consultationImage,
-  legal: legalImage,
+const SERVICE_ICONS: Record<string, typeof Landmark> = {
+  accounts: Landmark,
+  transfers: Send,
+  cards: CreditCard,
+  loans: HandCoins,
+  savings: PiggyBank,
+  "fx-bills": ArrowLeftRight,
 };
 
-const PILLARS = [
-  {
-    icon: FileSearch,
-    title: "Evidence before argument",
-    body: "Banks decide on documents, not sympathy. Every filing we make is built around the reason codes and evidence standards the reviewing institution actually applies.",
-  },
-  {
-    icon: Landmark,
-    title: "Pressure at the right point",
-    body: "Fraudsters are unreachable. Their acquiring banks, processors and licensing bodies are not, and those are the parties that can return your money.",
-  },
-  {
-    icon: Scale,
-    title: "Honest assessment",
-    body: "We decline cases we do not believe are recoverable and tell you why. An accurate no on day one is worth more than an expensive maybe.",
-  },
-  {
-    icon: Lock,
-    title: "Confidential by default",
-    body: "Case files are encrypted, access is limited to your assigned officers, and nothing is shared outside the institutions handling your dispute.",
-  },
-];
+function BankingHomePage() {
+  const { state, currentUser } = useBanking();
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [mobileMenu, setMobileMenu] = useState(false);
 
-function Home() {
+  // Interactive Loan & Savings Calculator state
+  const [loanAmt, setLoanAmt] = useState("25000");
+  const [loanMonths, setLoanMonths] = useState("36");
+  const [savingsDeposit, setSavingsDeposit] = useState("15000");
+  const [savingsMonths, setSavingsMonths] = useState("12");
+
+  const apr = state.config.interestRates.personalLoanApr;
+  const r = apr / 100 / 12;
+  const p = Math.max(500, Number(loanAmt) || 0);
+  const n = Math.max(3, Number(loanMonths) || 12);
+  const monthlyPayment =
+    r === 0 ? p / n : (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const totalRepayment = monthlyPayment * n;
+  const totalInterest = Math.max(0, totalRepayment - p);
+
+  const fdApy = state.config.interestRates.fixedDepositApy;
+  const dep = Math.max(100, Number(savingsDeposit) || 0);
+  const depMonths = Math.max(1, Number(savingsMonths) || 12);
+  const earnedYield = dep * (fdApy / 100) * (depMonths / 12);
+
+  const heroSlides = [
+    {
+      title: "summit bank",
+      subtitle: "Welcome to our site",
+      body: "Manage personal and business accounts, instant transfers, virtual cards, fixed deposits, and loans on one real-time double-entry banking platform.",
+      ctaLabel: "READ MORE",
+      ctaTo: "/about" as const,
+    },
+    {
+      title: "high-yield growth",
+      subtitle: `Earn up to ${fdApy}% APY`,
+      body: "Open a flexible savings plan or fixed deposit in minutes. Track monthly interest payouts and maturity dates directly from your digital dashboard.",
+      ctaLabel: "VIEW RATES",
+      ctaTo: "/services" as const,
+    },
+    {
+      title: "secure & global",
+      subtitle: `${state.config.supportedCurrencies.length} supported currencies`,
+      body: "Protected with 2FA OTP verification, real-time AML/fraud screening, and instant virtual cards for safe domestic and international spending.",
+      ctaLabel: "OPEN ACCOUNT",
+      ctaTo: "/auth" as const,
+    },
+  ];
+  const activeSlide = heroSlides[heroSlide] ?? heroSlides[0]!;
+
   return (
-    <PageShell>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-        <img
-          src={heroImage}
-          alt="Summit Financial Recovery analysts reviewing transaction data on trading desks"
-          width={1920}
-          height={1088}
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30"
-        />
-        <div className="container-page grid gap-12 py-20 md:py-28 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-          <div>
-            <p className="eyebrow">Fund recovery since 2016</p>
-            <h1 className="mt-4 text-4xl leading-[1.05] md:text-6xl">
-              Money taken by fraud
-              <span className="block text-primary">can still be recovered.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg">
-              Summit is a recovery firm staffed by former bank fraud
-              investigators, chargeback analysts and blockchain forensic
-              specialists. We file the disputes, trace the funds and force the
-              institutions in the payment chain to answer.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/contact">
-                  Start a free case review <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-white/30 bg-transparent text-ink-foreground hover:bg-white/10 hover:text-ink-foreground"
-              >
-                <Link to="/auth">Track an existing case</Link>
-              </Button>
-            </div>
-            <p className="mt-6 flex items-center gap-2 text-sm text-ink-muted">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              No upfront retainer. Assessment is free and confidential.
-            </p>
-          </div>
+    <PageShell hideHeader>
+      {/* Signature Curved Split Hero Card matching user design */}
+      <section className="relative overflow-hidden bg-[#1B2746] px-4 py-8 sm:px-6 lg:py-12">
+        {/* Decorative geometric shapes on the dark navy backdrop */}
+        <div className="pointer-events-none absolute -top-10 right-[22%] h-44 w-44 rounded-full bg-[#A59CD8]/45" />
+        <div className="pointer-events-none absolute top-4 right-[20%] h-24 w-24 rounded-full border-4 border-[#F0C24B]/80" />
+        <div className="pointer-events-none absolute top-6 left-[48%] h-14 w-14 rotate-45 border-2 border-[#F0C24B]/70" />
+        <div className="pointer-events-none absolute -bottom-16 left-[18%] h-40 w-40 rounded-full bg-[#A59CD8]/40" />
+        <div className="pointer-events-none absolute -bottom-8 left-[31%] h-16 w-16 rotate-45 border-2 border-[#F0C24B]/70" />
 
-          <div className="border border-white/15 bg-white/5 p-6 backdrop-blur-sm">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-              Case desk snapshot
-            </p>
-            <dl className="mt-6 grid grid-cols-2 gap-6">
-              {STATS.map((s) => (
-                <div key={s.label}>
-                  <dt className="font-display text-3xl font-bold">{s.value}</dt>
-                  <dd className="mt-1 text-xs leading-snug text-ink-muted">
-                    {s.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 border-t border-white/15 pt-5 text-sm text-ink-muted">
-              Figures reflect closed and settled matters through the last
-              reporting period. Individual results vary with payment method and
-              elapsed time.
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-white shadow-[0_28px_80px_rgba(8,14,32,0.55)]">
+          {/* Flowing Curved Blue-to-White Split Background */}
+          <div className="relative min-h-[540px] lg:min-h-[600px] bg-white">
+            {/* Desktop Royal Blue Curved Left Shape */}
+            <svg
+              viewBox="0 0 1200 640"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+            >
+              <path
+                d="M0,0 L975,0 C820,85 500,155 495,300 C490,425 585,540 620,640 L0,640 Z"
+                fill="#244B9A"
+              />
+            </svg>
+            {/* Mobile Royal Blue background */}
+            <div className="absolute inset-0 bg-[#244B9A] lg:hidden" />
 
-      {/* Urgency band */}
-      <section className="border-b border-border bg-primary text-primary-foreground">
-        <div className="container-page flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-start gap-3">
-            <Clock className="mt-0.5 h-5 w-5 shrink-0" />
-            <p className="text-sm leading-relaxed md:text-base">
-              <strong className="font-semibold">Time limits are strict.</strong>{" "}
-              Wire recalls work best within 72 hours and most card disputes
-              expire 120 days after the transaction.
-            </p>
-          </div>
-          <Button asChild variant="secondary" className="shrink-0">
-            <Link to="/contact">Report a loss now</Link>
-          </Button>
-        </div>
-      </section>
-
-      {/* Services */}
-      <section className="bg-background py-20">
-        <div className="container-page">
-          <div className="max-w-2xl rule-accent">
-            <p className="eyebrow">What we recover</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              Six recovery routes, chosen by how the money left your account
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              The right instrument depends entirely on the payment rail. A card
-              payment, a SWIFT wire and a crypto transfer each need a different
-              filing, a different counterparty and a different deadline.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-px bg-border md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((service, i) => (
-              <article key={service.slug} className="group bg-background p-7">
-                <span className="font-display text-sm font-bold text-primary">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-3 text-xl">{service.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {service.summary}
-                </p>
-                <ul className="mt-5 space-y-2 text-sm">
-                  {service.points.map((p) => (
-                    <li key={p} className="flex gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 bg-primary" />
-                      <span className="text-foreground/80">{p}</span>
-                    </li>
+            {/* Top Navigation Bar inside the Card */}
+            <div className="relative z-20 flex items-center justify-between px-6 pt-6 sm:px-10">
+              <div className="flex items-center gap-2 sm:gap-5">
+                <nav className="hidden md:flex items-center gap-2 sm:gap-4">
+                  {NAV.map((item, idx) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wider transition-all ${
+                        idx === 0
+                          ? "border border-white/50 text-white bg-white/10"
+                          : "text-white/85 hover:text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
                   ))}
-                </ul>
-                <Link
-                  to="/services"
-                  hash={service.slug}
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
+                </nav>
+
+                <button
+                  type="button"
+                  className="md:hidden text-white p-1.5 rounded-full border border-white/30"
+                  onClick={() => setMobileMenu((v) => !v)}
+                  aria-label="Toggle menu"
                 >
-                  Read the approach <ArrowRight className="h-3.5 w-3.5" />
+                  {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Link
+                  to="/contact"
+                  aria-label="Contact Summit Bank"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#244B9A] shadow-md transition-transform hover:scale-105"
+                >
+                  <Mail className="h-4 w-4" />
                 </Link>
-              </article>
+
+                {currentUser ? (
+                  <Link
+                    to="/banking"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#244B9A]/40 bg-white lg:bg-transparent px-5 py-1.5 text-xs font-bold tracking-wider text-[#244B9A] transition-colors hover:bg-[#244B9A] hover:text-white"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>PORTAL</span>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/auth"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#244B9A]/40 bg-white lg:bg-transparent px-5 py-1.5 text-xs font-bold tracking-wider text-[#244B9A] transition-colors hover:bg-[#244B9A] hover:text-white"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>LOGIN</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {/* Mobile dropdown */}
+            {mobileMenu && (
+              <div className="relative z-30 mx-6 mt-3 rounded-xl bg-[#1B2746]/95 p-3 md:hidden space-y-1">
+                {NAV.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenu(false)}
+                    className="block rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-white hover:bg-white/10"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {/* Split Hero Content */}
+            <div className="relative z-10 grid lg:grid-cols-12 items-center px-6 py-10 sm:px-10 lg:py-12 gap-8">
+              {/* Left Royal Blue Column */}
+              <div className="lg:col-span-6 text-white space-y-6 lg:pr-10">
+                <div>
+                  <h1 className="text-4xl sm:text-5xl font-bold tracking-tight lowercase">
+                    {activeSlide.title}
+                  </h1>
+                  <h2 className="mt-5 text-lg sm:text-xl font-medium text-white/95">
+                    {activeSlide.subtitle}
+                  </h2>
+                  <p className="mt-2.5 max-w-md text-xs sm:text-sm leading-relaxed text-white/75">
+                    {activeSlide.body}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    to={activeSlide.ctaTo}
+                    className="inline-flex items-center gap-3 rounded-full border border-white/50 px-6 py-2 text-xs font-semibold tracking-wider text-white transition-all hover:bg-white hover:text-[#244B9A]"
+                  >
+                    <span>{activeSlide.ctaLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+
+                  {!currentUser && (
+                    <Link
+                      to="/auth"
+                      search={{ mode: "register" }}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#0E8A8C] px-6 py-2 text-xs font-semibold tracking-wider text-white transition-colors hover:bg-[#0B7476]"
+                    >
+                      <span>OPEN ACCOUNT</span>
+                    </Link>
+                  )}
+                </div>
+
+                {/* 3 Bottom Square Icon Buttons matching mockup */}
+                <div className="flex items-center gap-4 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setHeroSlide(0)}
+                    title="Core Banking Overview"
+                    className={`flex h-14 w-14 items-center justify-center rounded-xl border transition-all ${
+                      heroSlide === 0
+                        ? "border-white bg-white/15 shadow-sm"
+                        : "border-white/35 bg-white/5 hover:bg-white/10"
+                    }`}
+                  >
+                    <BarChart3 className="h-6 w-6 text-white" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroSlide(1)}
+                    title="Savings & Yield Rates"
+                    className={`flex h-14 w-14 items-center justify-center rounded-xl border transition-all ${
+                      heroSlide === 1
+                        ? "border-white bg-white/15 shadow-sm"
+                        : "border-white/35 bg-white/5 hover:bg-white/10"
+                    }`}
+                  >
+                    <PieChart className="h-6 w-6 text-white" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroSlide(2)}
+                    title="Security & Global FX"
+                    className={`flex h-14 w-14 items-center justify-center rounded-xl border transition-all ${
+                      heroSlide === 2
+                        ? "border-white bg-white/15 shadow-sm"
+                        : "border-white/35 bg-white/5 hover:bg-white/10"
+                    }`}
+                  >
+                    <Check className="h-6 w-6 text-white" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Right White Column with Teal BANK Illustration + Pagination Dots */}
+              <div className="lg:col-span-6 flex items-center justify-center lg:justify-end gap-6 rounded-2xl bg-white p-6 lg:bg-transparent lg:p-0">
+                <div className="flex-1 flex flex-col items-center justify-center">
+                  <BankHeroIllustration className="w-full max-w-[330px]" />
+                  <div className="mt-2 flex flex-wrap justify-center gap-3 text-xs text-[#244B9A] font-semibold">
+                    <span className="rounded-full bg-[#EEF3FB] px-3 py-1">
+                      Savings {state.config.interestRates.savingsApy}% APY
+                    </span>
+                    <span className="rounded-full bg-[#E8F6F6] text-[#0E8A8C] px-3 py-1">
+                      Fixed Deposit {fdApy}% APY
+                    </span>
+                    <span className="rounded-full bg-[#EEF3FB] px-3 py-1">
+                      {state.config.supportedCurrencies.length} Currencies
+                    </span>
+                  </div>
+                </div>
+
+                {/* Vertical 3-Dot Slide Switcher on the far right */}
+                <div className="hidden sm:flex flex-col items-center gap-3 pr-1">
+                  {[0, 1, 2].map((idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-label={`Hero slide ${idx + 1}`}
+                      onClick={() => setHeroSlide(idx)}
+                      className={`h-2.5 w-2.5 rounded-full transition-all ${
+                        heroSlide === idx
+                          ? "bg-[#244B9A] scale-110"
+                          : "border-2 border-[#244B9A]/60 bg-transparent hover:border-[#244B9A]"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Banking Products Grid */}
+      <section className="py-16 lg:py-20 bg-background">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <p className="eyebrow">Banking Products</p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight">Everything you need in one financial platform</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                From everyday checking and virtual cards to multi-currency wires and commercial lending, every product connects directly to your real-time ledger.
+              </p>
+            </div>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link to="/services">
+                Compare All Products <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {BANK_SERVICES.map((svc) => {
+              const Icon = SERVICE_ICONS[svc.slug] ?? Landmark;
+              return (
+                <Card key={svc.slug} className="flex flex-col justify-between rounded-2xl border-border/80 shadow-xs">
+                  <CardHeader>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#244B9A]/10 text-[#244B9A] mb-2">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <CardTitle className="text-lg">{svc.title}</CardTitle>
+                    <CardDescription>{svc.summary}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <ul className="space-y-1.5 text-xs text-muted-foreground">
+                      {svc.highlights.map((h) => (
+                        <li key={h} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#0E8A8C] shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button asChild variant="link" className="px-0 h-auto text-xs font-semibold text-[#244B9A]">
+                      <Link to="/services" hash={svc.slug}>
+                        Learn more <ArrowRight className="ml-1 h-3 w-3" />
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Tailored Customer Segments */}
+      <section className="py-16 bg-surface border-y border-border">
+        <div className="container-page">
+          <div className="max-w-2xl mb-10">
+            <p className="eyebrow">Who We Serve</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight">Banking tailored to every financial stage</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Whether you are managing household savings, scaling a commercial fleet, or moving funds internationally, Summit Bank adapts to your tier.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {CUSTOMER_SEGMENTS.map((seg) => (
+              <Card key={seg.title} className="rounded-2xl">
+                <CardHeader>
+                  <Badge variant="outline" className="w-fit mb-1 text-[11px] rounded-full text-[#0E8A8C] border-[#0E8A8C]/40">
+                    {seg.tag}
+                  </Badge>
+                  <CardTitle className="text-xl">{seg.title}</CardTitle>
+                  <CardDescription className="text-sm leading-relaxed">{seg.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-sm">
+                    {seg.perks.map((perk) => (
+                      <li key={perk} className="flex items-center gap-2 text-muted-foreground">
+                        <CheckCircle2 className="h-4 w-4 text-[#0E8A8C] shrink-0" />
+                        <span>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Split feature */}
-      <section className="bg-surface py-20">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <div className="relative">
-            <img
-              src={teamImage}
-              alt="Summit case officers reviewing a financial investigation file"
-              loading="lazy"
-              width={1408}
-              height={944}
-              className="w-full object-cover"
-            />
-            <div className="absolute -bottom-6 left-6 hidden bg-primary p-6 text-primary-foreground md:block">
-              <p className="font-display text-3xl font-bold">24h</p>
-              <p className="text-xs uppercase tracking-[0.14em]">
-                First assessment response
+      {/* Interactive Financial Calculators */}
+      <section className="py-16 bg-background">
+        <div className="container-page grid gap-10 lg:grid-cols-5 items-start">
+          <div className="lg:col-span-2 space-y-4">
+            <p className="eyebrow">Interactive Tools</p>
+            <h2 className="text-3xl font-bold tracking-tight">Plan your loan repayment or savings yield</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Estimate monthly loan installments at our live {apr}% personal APR or calculate projected interest earned on a {fdApy}% APY Fixed Deposit before opening an account.
+            </p>
+            <div className="rounded-2xl border border-border bg-surface p-4 text-xs text-muted-foreground space-y-2">
+              <p className="font-semibold text-foreground flex items-center gap-1.5">
+                <Calculator className="h-4 w-4 text-[#0E8A8C]" /> Transparent Pricing Guarantee
+              </p>
+              <p>
+                All rates shown are pulled directly from Summit Bank&apos;s live configuration. No hidden origination surprises—your full amortization schedule is generated prior to disbursement.
               </p>
             </div>
           </div>
-          <div className="rule-accent">
-            <p className="eyebrow">Why claims fail without help</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              Most disputes are refused on paperwork, not on merit
-            </h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Banks refuse claims because the wrong reason code was used, the
-              evidence arrived incomplete, the deadline passed while the victim
-              waited on a call-back, or the narrative did not match the
-              network's definition of the fraud. None of those are questions of
-              whether you were actually defrauded.
+
+          <Card className="lg:col-span-3 rounded-2xl">
+            <CardContent className="pt-6">
+              <Tabs defaultValue="loan">
+                <TabsList className="grid w-full grid-cols-2 mb-5">
+                  <TabsTrigger value="loan">Loan Payment Estimator</TabsTrigger>
+                  <TabsTrigger value="savings">Fixed Deposit Yield</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="loan" className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label>Loan Amount (USD)</Label>
+                      <Input type="number" min="500" step="500" value={loanAmt} onChange={(e) => setLoanAmt(e.target.value)} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Repayment Term (Months)</Label>
+                      <Input type="number" min="3" max="120" value={loanMonths} onChange={(e) => setLoanMonths(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3 rounded-xl bg-surface border border-border p-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Est. Monthly Payment</p>
+                      <p className="text-xl font-bold text-[#244B9A] mt-0.5">{formatMoney(monthlyPayment)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Total Interest ({apr}% APR)</p>
+                      <p className="text-lg font-bold mt-0.5">{formatMoney(totalInterest)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Total Repayment</p>
+                      <p className="text-lg font-bold mt-0.5">{formatMoney(totalRepayment)}</p>
+                    </div>
+                  </div>
+                  <Button asChild className="w-full rounded-full">
+                    <Link to={currentUser ? "/banking" : "/auth"}>
+                      Check Your Credit Score &amp; Apply <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </TabsContent>
+
+                <TabsContent value="savings" className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label>Deposit Principal (USD)</Label>
+                      <Input type="number" min="100" step="500" value={savingsDeposit} onChange={(e) => setSavingsDeposit(e.target.value)} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Lock Period (Months)</Label>
+                      <Input type="number" min="1" max="60" value={savingsMonths} onChange={(e) => setSavingsMonths(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3 rounded-xl bg-surface border border-border p-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Projected Interest ({fdApy}% APY)</p>
+                      <p className="text-xl font-bold text-[#0E8A8C] mt-0.5">+{formatMoney(earnedYield)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Maturity Payout</p>
+                      <p className="text-lg font-bold mt-0.5">{formatMoney(dep + earnedYield)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Monthly Interest Accrual</p>
+                      <p className="text-lg font-bold mt-0.5">{formatMoney(earnedYield / depMonths)}/mo</p>
+                    </div>
+                  </div>
+                  <Button asChild className="w-full rounded-full">
+                    <Link to={currentUser ? "/banking" : "/auth"}>
+                      Open a Fixed Deposit Online <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* 4-Step Onboarding Journey */}
+      <section className="py-16 bg-[#244B9A] text-white">
+        <div className="container-page">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7BE0DC]">How It Works</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight">Open and fund your account in four clear steps</h2>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {ONBOARDING_STEPS.map((s) => (
+              <div key={s.step} className="rounded-2xl border border-white/20 bg-white/10 p-5 space-y-2.5 backdrop-blur-xs">
+                <span className="font-mono text-2xl font-bold text-[#7BE0DC]">{s.step}</span>
+                <h3 className="text-base font-bold">{s.title}</h3>
+                <p className="text-xs leading-relaxed text-white/80">{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Live FX & Security Section */}
+      <section className="py-16 bg-surface border-y border-border">
+        <div className="container-page grid gap-8 lg:grid-cols-2 items-center">
+          <div className="space-y-4">
+            <p className="eyebrow">Institutional-Grade Security</p>
+            <h2 className="text-3xl font-bold tracking-tight">Built on double-entry accounting and real-time protection</h2>
+            <p className="text-muted-foreground leading-relaxed">
+              Every deposit, withdrawal, transfer, card purchase, and loan disbursement is posted to an immutable double-entry ledger with idempotency protection, automated AML/fraud screening, and two-factor authentication.
             </p>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2">
-              {PILLARS.map((p) => (
-                <div key={p.title}>
-                  <p.icon className="h-5 w-5 text-primary" />
-                  <h3 className="mt-3 text-base">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {p.body}
-                  </p>
+            <div className="grid sm:grid-cols-2 gap-3 pt-2 text-sm">
+              <div className="flex items-center gap-2 font-medium">
+                <ShieldCheck className="h-4 w-4 text-[#0E8A8C]" /> Two-Factor OTP Authentication
+              </div>
+              <div className="flex items-center gap-2 font-medium">
+                <Lock className="h-4 w-4 text-[#0E8A8C]" /> Real-Time Fraud &amp; AML Screening
+              </div>
+              <div className="flex items-center gap-2 font-medium">
+                <Landmark className="h-4 w-4 text-[#0E8A8C]" /> Reconciled Double-Entry Ledger
+              </div>
+              <div className="flex items-center gap-2 font-medium">
+                <Building2 className="h-4 w-4 text-[#0E8A8C]" /> {state.branches.length} Physical Branches &amp; ATM Network
+              </div>
+            </div>
+            <div className="pt-2">
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/about">About Summit Bank</Link>
+              </Button>
+            </div>
+          </div>
+
+          <Card className="rounded-2xl">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-base">Today&apos;s Foreign Exchange Rates</CardTitle>
+                  <CardDescription>Live desk rates available inside Online Banking</CardDescription>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Process */}
-      <section className="bg-ink py-20 text-ink-foreground">
-        <div className="container-page">
-          <div className="max-w-2xl">
-            <p className="eyebrow">The casework</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              A documented five-stage recovery process
-            </h2>
-            <p className="mt-4 text-ink-muted">
-              Every stage is logged in your client portal with dates,
-              submissions and responses, so you always know exactly where the
-              claim stands.
-            </p>
-          </div>
-
-          <ol className="mt-12 grid gap-px bg-white/10 lg:grid-cols-5">
-            {PROCESS.map((p) => (
-              <li key={p.step} className="bg-ink p-6">
-                <span className="font-display text-4xl font-bold text-primary/70">
-                  {p.step}
-                </span>
-                <h3 className="mt-4 text-lg">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                  {p.body}
-                </p>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                  {p.duration}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Immediate steps */}
-      <section className="bg-background py-20">
-        <div className="container-page grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rule-accent">
-            <p className="eyebrow">If it happened today</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              Six things to do in the first 24 hours
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              What you do today materially changes what can be recovered later.
-              Work through this list before anything else, whether or not you
-              engage us.
-            </p>
-            <img
-              src={reliefImage}
-              alt="Client reviewing her bank records at home after reporting a fraud"
-              loading="lazy"
-              width={1200}
-              height={800}
-              className="mt-8 hidden w-full object-cover lg:block"
-            />
-          </div>
-          <ol className="space-y-px bg-border">
-            {IMMEDIATE_STEPS.map((step, i) => (
-              <li key={step} className="flex gap-5 bg-background p-6">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-accent font-display text-sm font-bold text-accent-foreground">
-                  {i + 1}
-                </span>
-                <p className="leading-relaxed text-foreground/85">{step}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Practice imagery strip */}
-      <section className="bg-surface py-20">
-        <div className="container-page">
-          <div className="max-w-2xl rule-accent">
-            <p className="eyebrow">Inside the work</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              Forensics, casework and escalation under one roof
-            </h2>
-          </div>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {[
-              {
-                img: forensicsImage,
-                title: "Blockchain forensics",
-                body: "Analysts cluster wallet activity and follow stolen assets through bridges and mixers to a regulated exchange where a freeze can be requested.",
-              },
-              {
-                img: consultationImage,
-                title: "Dedicated case officers",
-                body: "One named officer owns your file end to end, in your time zone, and answers directly rather than routing you through a call queue.",
-              },
-              {
-                img: legalImage,
-                title: "Regulatory escalation",
-                body: "When a bank refuses a valid claim, the file goes to the ombudsman or regulator with the complaint already drafted and evidenced.",
-              },
-            ].map((c) => (
-              <article key={c.title}>
-                <img
-                  src={c.img}
-                  alt={c.title}
-                  loading="lazy"
-                  width={1200}
-                  height={800}
-                  className="h-56 w-full object-cover"
-                />
-                <h3 className="mt-5 text-lg">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {c.body}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-background py-20">
-        <div className="container-page">
-          <div className="max-w-2xl rule-accent">
-            <p className="eyebrow">Client outcomes</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              What resolved cases look like
-            </h2>
-          </div>
-          <div className="mt-10 grid gap-px bg-border md:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
-              <figure key={t.name} className="bg-background p-8">
-                <div className="h-1 w-10 bg-primary" />
-                <blockquote className="mt-5 leading-relaxed text-foreground/85">
-                  {t.quote}
-                </blockquote>
-                <figcaption className="mt-6 text-sm">
-                  <span className="font-semibold">{t.name}</span>
-                  <span className="block text-muted-foreground">{t.role}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Portal */}
-      <section className="bg-surface py-20">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <div className="rule-accent">
-            <p className="eyebrow">Client portal</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">
-              Your case file, visible at any hour
-            </h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Register once and every claim you file with us appears in a
-              secure portal: reference number, current stage, amount claimed,
-              amount recovered and a dated timeline of every submission and
-              response. No chasing, no guesswork.
-            </p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {[
-                "Submit new claims with structured evidence fields",
-                "Track stage changes from filing through settlement",
-                "Read case notes added by your assigned officer",
-                "Encrypted storage with access limited to your own records",
-              ].map((f) => (
-                <li key={f} className="flex gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/auth">Open your portal</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/how-it-works">See the full process</Link>
-              </Button>
-            </div>
-          </div>
-          <div className="border border-border bg-background p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                  Case reference
-                </p>
-                <p className="font-display text-lg font-bold">RB-4C81A0E2</p>
+                <Badge className="rounded-full bg-[#0E8A8C] text-white">Live</Badge>
               </div>
-              <span className="bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground">
-                Negotiation
-              </span>
-            </div>
-            <dl className="grid grid-cols-2 gap-5 py-5 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Claimed</dt>
-                <dd className="font-display text-xl font-bold">$41,900</dd>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {state.exchangeRates.slice(0, 6).map((fx) => (
+                  <div key={fx.id} className="rounded-xl border border-border bg-surface p-3">
+                    <p className="text-xs font-semibold text-muted-foreground">
+                      {fx.base} / {fx.quote}
+                    </p>
+                    <p className="mt-1 font-mono text-base font-bold text-[#244B9A]">{fx.rate.toFixed(4)}</p>
+                  </div>
+                ))}
               </div>
-              <div>
-                <dt className="text-muted-foreground">Recovered to date</dt>
-                <dd className="font-display text-xl font-bold text-primary">
-                  $18,250
-                </dd>
-              </div>
-            </dl>
-            <ul className="space-y-4 border-t border-border pt-5 text-sm">
-              {[
-                ["12 Mar", "Chargeback filed with issuing bank, reason code 10.4"],
-                ["27 Mar", "Merchant representment received and rebutted"],
-                ["09 Apr", "Partial credit posted to client account"],
-                ["21 Apr", "Pre-arbitration filed on the remaining balance"],
-              ].map(([date, note]) => (
-                <li key={date} className="flex gap-4">
-                  <span className="w-14 shrink-0 font-semibold text-primary">
-                    {date}
-                  </span>
-                  <span className="text-muted-foreground">{note}</span>
-                </li>
-              ))}
-            </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Financial Insights & Guides */}
+      <section className="py-16 bg-background">
+        <div className="container-page">
+          <div className="max-w-2xl mb-10">
+            <p className="eyebrow">Financial Education</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight">Banking Insights &amp; Practical Guides</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Clear explanations to help you make informed decisions about yield, international payments, and account security.
+            </p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            {BANKING_GUIDES.map((g) => (
+              <Card key={g.title} className="flex flex-col justify-between rounded-2xl">
+                <CardHeader>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                    <Badge variant="secondary" className="rounded-full">{g.category}</Badge>
+                    <span className="flex items-center gap-1">
+                      <BookOpen className="h-3.5 w-3.5" /> {g.readTime}
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg leading-snug">{g.title}</CardTitle>
+                  <CardDescription className="text-xs leading-relaxed pt-1">{g.summary}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-xs text-muted-foreground border-t border-border pt-3">
+                    {g.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#0E8A8C] shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="bg-background py-20">
-        <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="rule-accent">
-            <p className="eyebrow">Questions</p>
-            <h2 className="mt-2 text-3xl md:text-4xl">Answered plainly</h2>
-            <p className="mt-4 text-muted-foreground">
-              If your question is not here, the case desk will answer it before
-              you commit to anything.
-            </p>
-            <Button asChild variant="outline" className="mt-6">
-              <Link to="/faq">Read all questions</Link>
-            </Button>
+      {/* Frequently Asked Questions */}
+      <section className="py-16 bg-surface border-t border-border">
+        <div className="container-page max-w-4xl">
+          <div className="text-center mb-10">
+            <p className="eyebrow">Questions &amp; Answers</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight">Frequently Asked Banking Questions</h2>
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {FAQS.slice(0, 5).map((f, i) => (
-              <AccordionItem key={f.q} value={`item-${i}`}>
-                <AccordionTrigger className="text-left text-base font-semibold">
-                  {f.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  {f.a}
+          <Accordion type="single" collapsible className="bg-background rounded-2xl border border-border px-6">
+            {BANKING_FAQS.map((item, idx) => (
+              <AccordionItem key={item.q} value={`faq-${idx}`}>
+                <AccordionTrigger className="text-left font-semibold text-sm">{item.q}</AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                  {item.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -531,23 +658,31 @@ function Home() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-ink py-16 text-ink-foreground">
-        <div className="container-page flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      {/* Bottom CTA */}
+      <section className="py-16 bg-background">
+        <div className="container-page flex flex-col md:flex-row items-center justify-between gap-6 rounded-2xl border border-border bg-[#244B9A] text-white p-8 md:p-10">
           <div>
-            <h2 className="text-2xl md:text-3xl">
-              Tell us what happened. We will tell you what is recoverable.
-            </h2>
-            <p className="mt-3 max-w-2xl text-ink-muted">
-              A free, confidential assessment from a case officer, usually
-              within one business day.
+            <h2 className="text-2xl font-bold tracking-tight">Ready to start banking with Summit?</h2>
+            <p className="text-sm text-white/80 mt-1">
+              Create your personal or business profile online and receive an active account number immediately.
             </p>
           </div>
-          <Button asChild size="lg" className="shrink-0">
-            <Link to="/contact">
-              Start a case review <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            {currentUser ? (
+              <Button asChild size="lg" className="rounded-full bg-white text-[#244B9A] hover:bg-white/90">
+                <Link to="/banking">Open Online Banking</Link>
+              </Button>
+            ) : (
+              <Button asChild size="lg" className="rounded-full bg-white text-[#244B9A] hover:bg-white/90">
+                <Link to="/auth" search={{ mode: "register" }}>
+                  Open an Account
+                </Link>
+              </Button>
+            )}
+            <Button asChild size="lg" variant="outline" className="rounded-full border-white/50 bg-transparent text-white hover:bg-white/10">
+              <Link to="/contact">Find a Branch</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </PageShell>

@@ -1,50 +1,49 @@
 import { Link } from "@tanstack/react-router";
 
-import { NAV, SERVICES, SITE } from "@/lib/site-data";
+import { BANK_SERVICES, NAV, SITE } from "@/lib/site-data";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-ink-foreground">
+    <footer className="bg-[#1B2746] text-white border-t border-white/10">
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center bg-primary">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-                <path d="M2 19 9 6l4 7 2.5-4L22 19Z" fill="var(--primary-foreground)" />
-              </svg>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0E8A8C] text-white font-display font-extrabold">
+              $
             </span>
-            <span className="font-display text-base font-bold">SUMMIT</span>
+            <span className="font-display text-lg font-bold tracking-tight lowercase">
+              summit bank
+            </span>
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-ink-muted">
-            {SITE.tagline}. Chargebacks, wire recalls, blockchain tracing and
-            regulatory escalation, handled by former bank investigators.
+          <p className="mt-4 text-sm leading-relaxed text-white/70">
+            {SITE.tagline}. Secure digital banking for individuals, families, and businesses.
           </p>
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-[0.14em]">Company</h4>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-muted">
+          <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#7BE0DC]">Navigation</h4>
+          <ul className="mt-4 space-y-2.5 text-sm text-white/75">
             {NAV.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="hover:text-primary">
+                <Link to={item.to} className="hover:text-white transition-colors">
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/auth" className="hover:text-primary">
-                Client portal
+              <Link to="/banking" className="hover:text-white transition-colors">
+                ONLINE BANKING
               </Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-[0.14em]">Practice areas</h4>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-muted">
-            {SERVICES.map((s) => (
+          <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#7BE0DC]">Products</h4>
+          <ul className="mt-4 space-y-2.5 text-sm text-white/75">
+            {BANK_SERVICES.map((s) => (
               <li key={s.slug}>
-                <Link to="/services" hash={s.slug} className="hover:text-primary">
+                <Link to="/services" hash={s.slug} className="hover:text-white transition-colors">
                   {s.title}
                 </Link>
               </li>
@@ -53,33 +52,31 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-[0.14em]">Case desk</h4>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-muted">
+          <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#7BE0DC]">Headquarters</h4>
+          <ul className="mt-4 space-y-2.5 text-sm text-white/75">
             <li>{SITE.address}</li>
             <li>
-              <a className="hover:text-primary" href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`}>
+              <a className="hover:text-white" href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`}>
                 {SITE.phone}
               </a>
             </li>
             <li>
-              <a className="hover:text-primary" href={`mailto:${SITE.email}`}>
+              <a className="hover:text-white" href={`mailto:${SITE.email}`}>
                 {SITE.email}
               </a>
             </li>
-            <li>{SITE.hours}</li>
+            <li>24/7 Lost Card Hotline: {SITE.supportPhone}</li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-3 py-6 text-xs text-ink-muted md:flex-row md:items-center md:justify-between">
+        <div className="container-page flex flex-col gap-3 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
           <p>
             &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
           </p>
           <p className="max-w-2xl md:text-right">
-            Summit Financial Recovery is a private investigation and claims
-            management firm. We are not a law firm and do not provide legal
-            advice. No recovery outcome is guaranteed.
+            Protected with 2FA authentication, real-time AML/fraud screening, and a reconciled double-entry financial ledger.
           </p>
         </div>
       </div>

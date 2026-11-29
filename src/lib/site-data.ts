@@ -1,231 +1,280 @@
 export const SITE = {
-  name: "Summit Financial Recovery",
-  short: "Summit",
-  tagline: "Global asset recovery for victims of financial fraud",
-  phone: "+1 (302) 555-0148",
-  email: "casework@summitfinancialrecovery.com",
+  name: "Summit Bank",
+  short: "SUMMIT",
+  tagline: "Modern personal, business, and digital banking built on a real-time double-entry ledger",
+  phone: "+1 (302) 555-0100",
+  supportPhone: "+1 (800) 555-0199",
+  fraudHotline: "+1 (800) 555-0144",
+  email: "support@summitbank.example",
   address: "1201 Orange Street, Suite 600, Wilmington, DE 19801",
-  hours: "Case desk open 24 hours, Monday to Saturday",
+  hours: "Branches: Mon–Fri 8:30 AM – 5:00 PM · Digital Banking & Card Desk: 24/7",
 };
 
 export const NAV = [
-  { label: "Services", to: "/services" },
-  { label: "How It Works", to: "/how-it-works" },
-  { label: "About", to: "/about" },
-  { label: "FAQ", to: "/faq" },
-  { label: "Contact", to: "/contact" },
+  { label: "HOME", to: "/" },
+  { label: "ABOUT", to: "/about" },
+  { label: "PRODUCTS", to: "/services" },
+  { label: "CONTACTS", to: "/contact" },
 ] as const;
 
-export const STATS = [
-  { value: "$52.6M", label: "Recovered for clients since 2016" },
-  { value: "11,400+", label: "Case files opened and worked" },
-  { value: "82%", label: "Recovery rate on qualified claims" },
-  { value: "46", label: "Jurisdictions covered" },
-];
+export const BANK_SERVICES = [
+  {
+    slug: "accounts",
+    title: "Personal & Business Accounts",
+    summary:
+      "Checking, high-yield savings, joint accounts, business operating accounts, and multi-currency foreign accounts.",
+    highlights: [
+      "Instant unique account number generation",
+      "Real-time available & current balance tracking",
+      "Individual, business, organization & VIP tiers",
+    ],
+  },
+  {
+    slug: "transfers",
+    title: "Domestic & International Transfers",
+    summary:
+      "Fast internal, ACH interbank, SWIFT international wires, mobile money, and scheduled recurring transfers.",
+    highlights: [
+      "Saved beneficiary directory & validation",
+      "End-to-end transfer status tracking",
+      "Configurable daily transfer limits",
+    ],
+  },
+  {
+    slug: "cards",
+    title: "Debit, Credit & Virtual Cards",
+    summary:
+      "Physical debit and credit cards plus instant virtual cards for secure online spending with real-time controls.",
+    highlights: [
+      "Instant freeze, unblock & card replacement",
+      "Custom daily spend and ATM limits",
+      "Self-service PIN management",
+    ],
+  },
+  {
+    slug: "loans",
+    title: "Personal & Business Lending",
+    summary:
+      "Transparent fixed-rate personal and working-capital loans with automated credit scoring and amortization schedules.",
+    highlights: [
+      "Instant eligibility & credit score assessment",
+      "Direct disbursement to your Summit account",
+      "Clear monthly installment schedule & restructuring",
+    ],
+  },
+  {
+    slug: "savings",
+    title: "Savings Plans & Fixed Deposits",
+    summary:
+      "Automated savings goals, high-yield fixed deposits, and short-term money market investment accounts.",
+    highlights: [
+      "Competitive APY with monthly interest credits",
+      "Maturity tracking and automated savings rules",
+      "Transparent early withdrawal terms",
+    ],
+  },
+  {
+    slug: "fx-bills",
+    title: "Foreign Exchange & Bill Pay",
+    summary:
+      "Convert across USD, EUR, GBP, JPY, CAD, and KES at transparent rates and pay utilities, taxes, tuition, and airtime.",
+    highlights: [
+      "9 supported biller & utility categories",
+      "Scheduled recurring bill payments",
+      "Live FX conversion with upfront fee disclosure",
+    ],
+  },
+] as const;
 
-export const SERVICES = [
+export const CUSTOMER_SEGMENTS = [
   {
-    slug: "chargeback",
-    title: "Card Chargeback Recovery",
-    summary:
-      "Formal Visa, Mastercard and Amex dispute filings for unauthorised, misrepresented or undelivered transactions.",
-    detail:
-      "We assemble the compelling evidence packet issuers actually require: transaction logs, merchant correspondence, terms breaches and reason-code mapping. Most card networks allow 120 days from the transaction or from the date the service was expected, and in specific circumstances up to 540 days. We file inside the window, respond to merchant representment and escalate to pre-arbitration where the issuer's first decision is wrong.",
-    points: [
-      "Reason-code selection and evidence packaging",
-      "Representment rebuttal and pre-arbitration",
-      "Issuer escalation and regulator complaints",
-    ],
+    title: "Personal & Family Banking",
+    tag: "Individuals & Joint Holders",
+    description:
+      "Everyday checking with zero minimum balance, high-yield savings, joint household accounts, instant virtual cards, and automated bill payments.",
+    perks: ["Instant online account opening", "Joint account co-ownership", "Automated low-balance & transaction alerts"],
   },
   {
-    slug: "investment-fraud",
-    title: "Investment & Broker Fraud",
-    summary:
-      "Recovery work against unlicensed brokerages, fake trading platforms, boiler rooms and Ponzi-style schemes.",
-    detail:
-      "Unregulated brokers rely on victims giving up quietly. We identify the payment processors, acquiring banks and corporate shells behind the platform, then apply pressure through the channels those entities depend on: acquirer compliance teams, licensing bodies and financial regulators in the jurisdiction of incorporation.",
-    points: [
-      "Platform and entity identification",
-      "Acquiring bank and processor complaints",
-      "Regulatory filings in the operator's jurisdiction",
-    ],
+    title: "Small Business & Startups",
+    tag: "Business Accounts",
+    description:
+      "Dedicated operating accounts with higher daily transfer limits, vendor beneficiary directories, working-capital loans, and downloadable CSV statements.",
+    perks: ["$250,000 daily transfer capacity", "Corporate credit cards & spend limits", "Real-time transaction reconciliation"],
   },
   {
-    slug: "crypto",
-    title: "Crypto Asset Tracing",
-    summary:
-      "Blockchain forensics that follow stolen coins across wallets, mixers and bridges to a compliant exchange.",
-    detail:
-      "Public ledgers do not forget. Our analysts cluster addresses, trace hops through bridges and mixing services and identify the point where funds touch a regulated venue with know-your-customer obligations. That attribution report is what enables an exchange freeze request or a law-enforcement referral to move.",
-    points: [
-      "Address clustering and hop analysis",
-      "Exchange freeze and preservation requests",
-      "Court-ready attribution reporting",
-    ],
+    title: "Global & Multi-Currency Clients",
+    tag: "Foreign Exchange",
+    description:
+      "Hold balances in USD, EUR, GBP, JPY, CAD, and KES. Convert currencies at transparent spreads and send international SWIFT wires directly from your dashboard.",
+    perks: ["Foreign currency accounts", "Live FX desk rates", "Upfront conversion fee disclosure"],
   },
   {
-    slug: "wire",
-    title: "Wire & Transfer Recall",
-    summary:
-      "Fast recall action on SWIFT, SEPA, ACH and Faster Payments transfers sent under deception.",
-    detail:
-      "Wire recall is a race. Beneficiary banks will freeze funds that are still on account, but balances are usually moved within hours. We prepare the recall instruction, the fraud narrative and the beneficiary details your bank needs, and we chase the correspondent chain rather than waiting on a call-back.",
-    points: [
-      "Same-day recall instruction drafting",
-      "Beneficiary bank and correspondent follow-up",
-      "Reimbursement claims under APP fraud rules",
-    ],
+    title: "Private & VIP Banking",
+    tag: "Priority Relationship",
+    description:
+      "Tailored credit facilities, preferential fixed-deposit maturities, dedicated branch relationship managers, and elevated security controls.",
+    perks: ["Priority credit underwriting", "Structured fixed deposits & money market", "Direct branch & executive support"],
   },
-  {
-    slug: "romance",
-    title: "Romance & Social Engineering",
-    summary:
-      "Discreet casework for long-running relationship, task-scam and pig-butchering losses.",
-    detail:
-      "These cases usually involve dozens of payments across several rails over many months. We build a single reconstructed payment ledger, separate the recoverable rails from the unrecoverable ones and pursue each with the correct instrument, without judgement and without pressure.",
-    points: [
-      "Full payment reconstruction",
-      "Rail-by-rail recoverability assessment",
-      "Confidential handling throughout",
-    ],
-  },
-  {
-    slug: "legal",
-    title: "Legal & Regulatory Escalation",
-    summary:
-      "Referral to vetted counsel and formal complaints when financial channels are exhausted.",
-    detail:
-      "When a bank refuses a legitimate reimbursement claim, the next step is the ombudsman or the regulator, not another phone call. We prepare the complaint file and, where the sum justifies it, refer the matter to independent counsel in the correct jurisdiction for freezing or disclosure orders.",
-    points: [
-      "Ombudsman and regulator complaint files",
-      "Vetted independent counsel referral",
-      "Asset preservation applications",
-    ],
-  },
-];
+] as const;
 
-export const PROCESS = [
+export const ONBOARDING_STEPS = [
   {
     step: "01",
-    title: "Free case assessment",
-    body: "Tell us what happened, how much was lost and how it was paid. A case officer reviews the file and tells you honestly whether the loss is recoverable and by which route. There is no charge and no obligation.",
-    duration: "Within 24 hours",
+    title: "Register Online in Minutes",
+    body: "Provide your name, contact details, customer classification (Individual, Business, or Organization), and choose your opening account type.",
   },
   {
     step: "02",
-    title: "Evidence and reconstruction",
-    body: "We build the payment ledger, gather statements, correspondence, wallet addresses and platform records, and confirm every dispute deadline that applies to your case.",
-    duration: "2 to 5 business days",
+    title: "Receive Your Account Number",
+    body: "Summit Core immediately generates a unique branch-prefixed account number and activates your digital banking workspace.",
   },
   {
     step: "03",
-    title: "Filing and pressure",
-    body: "Chargebacks, recall instructions, processor complaints and regulatory filings go out under a documented strategy. Every submission is logged in your client portal.",
-    duration: "Days 5 to 20",
+    title: "Complete KYC Verification",
+    body: "Submit your passport, national ID, or corporate incorporation document inside Profile & KYC for fast compliance verification.",
   },
   {
     step: "04",
-    title: "Negotiation and escalation",
-    body: "Merchants and banks push back. We answer representments, escalate to pre-arbitration, and take refusals to the ombudsman or regulator where the decision is wrong.",
-    duration: "4 to 16 weeks",
+    title: "Fund, Transact & Grow",
+    body: "Make deposits via branch cash, bank transfer, cheque, or mobile money—then issue cards, schedule transfers, pay bills, or open fixed deposits.",
   },
-  {
-    step: "05",
-    title: "Settlement and release",
-    body: "Recovered funds are returned to your own verified bank account, never through us as an intermediary. You receive a closing report covering everything that was filed.",
-    duration: "On approval",
-  },
-];
+] as const;
 
-export const IMMEDIATE_STEPS = [
-  "Stop every further payment. No legitimate recovery requires you to send more money first.",
-  "Photograph and export everything: chats, emails, invoices, platform screens, wallet addresses and receipts.",
-  "Call your bank or card issuer today and ask for the transaction to be blocked, recalled or disputed in writing.",
-  "Change the passwords on your email and banking accounts and turn on two-factor authentication.",
-  "Report the loss to your national fraud reporting body and keep the reference number.",
-  "Open a case file with us so the dispute deadlines are calculated before they expire.",
-];
+export const BANKING_GUIDES = [
+  {
+    category: "Savings & Yield",
+    readTime: "4 min read",
+    title: "Fixed Deposits vs. Flexible Savings Plans: Choosing the Right Yield Strategy",
+    summary:
+      "Compare how locked term deposits maximize APY for planned milestones while automated savings plans keep emergency cash liquid with zero early-withdrawal penalties.",
+    points: [
+      "Keep 3–6 months of expenses in a flexible Savings Account or Auto-Save Plan.",
+      "Lock surplus funds for 6–12 months in a Fixed Deposit to capture higher APY.",
+      "Track maturity dates and monthly interest payouts directly from Bills & Savings.",
+    ],
+  },
+  {
+    category: "Global Payments",
+    readTime: "5 min read",
+    title: "Understanding Domestic ACH, Internal Transfers, and International SWIFT Wires",
+    summary:
+      "Learn how clearing rails differ in speed, fees, and cut-off times—and how saving verified beneficiaries reduces errors on recurring payments.",
+    points: [
+      "Internal Summit-to-Summit transfers settle instantly with $0 fee.",
+      "Domestic interbank and international SWIFT transfers display exact fees before confirmation.",
+      "Scheduled and recurring transfers automate rent, payroll, and vendor settlements.",
+    ],
+  },
+  {
+    category: "Account Security",
+    readTime: "3 min read",
+    title: "How Double-Entry Ledgers, 2FA, and Virtual Cards Protect Your Money",
+    summary:
+      "A behind-the-scenes look at how Summit Bank uses immutable accounting entries, one-time passcodes, and disposable card limits to stop unauthorized activity.",
+    points: [
+      "Enable Two-Factor Authentication (OTP) for every new browser or device login.",
+      "Use Virtual Cards with custom daily limits for online subscriptions and e-commerce.",
+      "Freeze or replace a misplaced card in one click without closing your underlying account.",
+    ],
+  },
+] as const;
 
-export const FAQS = [
+export const BANKING_FAQS = [
   {
-    q: "What does it cost to work with Summit?",
-    a: "The case assessment is free. If we take the case on, our work is billed on a success basis: a percentage of what is actually recovered, agreed in writing before any filing is made. We do not ask for a large retainer and we never ask for payment in cryptocurrency or gift cards.",
+    q: "How quickly can I open an account with Summit Bank?",
+    a: "You can register online in under two minutes via the Open an Account page. Your customer number (CIF) and unique bank account number are generated immediately so you can sign into Online Banking right away.",
   },
   {
-    q: "Can you guarantee my money back?",
-    a: "No, and neither can anyone else. Recovery depends on how the money moved, how long ago, and whether it still sits somewhere reachable. We tell you the realistic odds at assessment, and we decline cases we do not believe are recoverable.",
+    q: "What documents are required for KYC verification?",
+    a: "Individual customers can submit a valid Passport, National ID, or Driver's License. Business and organization accounts submit a Certificate of Incorporation or business registration number through the Profile & KYC tab.",
   },
   {
-    q: "How quickly do I need to act?",
-    a: "Immediately. Wire recalls have the best chance within 24 to 72 hours. Card chargebacks typically run to 120 days from the transaction or expected delivery date. Crypto tracing stays viable much longer, but the sooner funds are flagged at an exchange, the better.",
+    q: "Can I hold multiple accounts or a joint account?",
+    a: "Yes. A single customer profile can hold multiple accounts—including Current, Savings, Fixed Deposit, Business, and Foreign Currency accounts—and you can add an existing Summit customer as a Joint Account Co-Holder.",
   },
   {
-    q: "Is my information kept confidential?",
-    a: "Yes. Case files are encrypted at rest, access is restricted to the officers assigned to your matter, and we do not sell, share or publish client data. You can request deletion of your file at any time after closure.",
+    q: "How are my balances and transactions kept accurate?",
+    a: "Summit Bank operates on a strict double-entry financial ledger with idempotency protection. Every deposit, withdrawal, transfer, fee, and loan repayment posts balanced debit and credit journal entries that are continuously reconciled.",
   },
   {
-    q: "Do you work with clients outside the United States?",
-    a: "Yes. We handle claims across 46 jurisdictions, including the UK, the EEA, Canada, Australia, the Gulf states and much of West and Southern Africa. Your case officer works in your time zone wherever possible.",
+    q: "What happens if my debit or credit card is lost or stolen?",
+    a: "You can temporarily block or permanently replace your card instantly from the Cards section in Online Banking, or call our 24/7 Card Security Hotline at +1 (800) 555-0199.",
   },
   {
-    q: "I was already scammed by a 'recovery' company. Can you help?",
-    a: "Yes, and it is more common than most people admit. Secondary recovery fraud usually leaves a fresh, recent payment trail, which is often more recoverable than the original loss. Bring both sets of records.",
+    q: "How does loan eligibility and credit scoring work?",
+    a: "Inside the Loans & Credit module, our automated credit engine evaluates your KYC status, account history, active balances, and repayment record to produce an instant credit score, recommended limit, and full monthly amortization schedule.",
   },
-  {
-    q: "What do you need from me to start?",
-    a: "Dates, amounts, the payment method used, the name the funds went to, and any correspondence you still have. If some of it is missing, open the case anyway and we will work out what can be reconstructed.",
-  },
-  {
-    q: "Will you contact the scammer on my behalf?",
-    a: "We do not negotiate with the fraudster. Recovery pressure is applied to the regulated institutions in the payment chain, which is where the leverage actually sits.",
-  },
-];
+] as const;
 
-export const TESTIMONIALS = [
+export const LEADERSHIP_TEAM = [
   {
-    quote:
-      "I lost eleven months of savings to a trading platform that looked completely legitimate. Summit told me on day one which payments were realistically recoverable and which were not. Four months later £38,000 came back.",
-    name: "H. Okafor",
-    role: "Investment fraud claim, London",
+    name: "Victoria Mercer",
+    role: "Chief Executive & Platform Officer",
+    bio: "20+ years in core banking modernization, payment clearing systems, and institutional risk architecture.",
   },
   {
-    quote:
-      "The chargeback my bank had already refused twice was overturned at pre-arbitration. What made the difference was the evidence file they put together, not persistence on the phone.",
-    name: "D. Marchetti",
-    role: "Card dispute, Toronto",
+    name: "David Okafor",
+    role: "VP of Core Banking Operations",
+    bio: "Leads retail deposits, commercial treasury operations, and multi-branch vault liquidity across all jurisdictions.",
   },
   {
-    quote:
-      "They traced the crypto to an exchange, filed the freeze request and kept me updated in the portal the entire time. I never once had to chase anyone for an answer.",
-    name: "S. Rahman",
-    role: "Crypto tracing claim, Dubai",
+    name: "Miriam Al-Mansoor",
+    role: "Chief Compliance & Audit Officer",
+    bio: "Oversees KYC/CDD programs, anti-money-laundering (AML) transaction monitoring, and regulatory STR/SAR reporting.",
   },
-];
+  {
+    name: "Kenji Takahashi",
+    role: "Chief Financial Accountant",
+    bio: "Directs general ledger governance, daily trial-balance reconciliation, financial reporting, and treasury ALM.",
+  },
+] as const;
 
-export const CASE_TYPES = [
-  "Card chargeback",
-  "Investment or broker fraud",
-  "Crypto asset theft",
-  "Wire or bank transfer",
-  "Romance or social engineering",
-  "Phishing or account takeover",
-  "Other",
-];
+export const BANK_MILESTONES = [
+  {
+    year: "2018",
+    title: "Founding Charter in Wilmington, Delaware",
+    detail: "Opened Downtown Headquarters (BR-001) to serve retail depositors and regional commercial businesses.",
+  },
+  {
+    year: "2020",
+    title: "Real-Time Double-Entry Core Ledger",
+    detail: "Migrated all accounts onto an immutable double-entry accounting engine with automated reconciliation and idempotency protection.",
+  },
+  {
+    year: "2022",
+    title: "Multi-Currency FX & Commercial Expansion",
+    detail: "Launched Westside Commercial (BR-002) and NY International Hub (BR-003) with USD, EUR, GBP, JPY, CAD, and KES accounts.",
+  },
+  {
+    year: "2025",
+    title: "Unified 24/7 Digital & Mobile Self-Service",
+    detail: "Introduced instant virtual cards, automated credit scoring, 9-category bill payments, and real-time AML/fraud defense.",
+  },
+] as const;
 
-export const PAYMENT_METHODS = [
-  "Credit or debit card",
-  "Bank transfer / wire",
-  "Cryptocurrency",
-  "Payment app",
-  "Gift cards",
-  "Cash or other",
-];
-
-export const STATUS_LABELS: Record<string, string> = {
-  submitted: "Submitted",
-  under_review: "Under review",
-  dispute_filed: "Dispute filed",
-  negotiation: "Negotiation",
-  recovered: "Recovered",
-  closed: "Closed",
-};
+export const CONTACT_DEPARTMENTS = [
+  {
+    name: "Personal & Digital Banking Desk",
+    phone: "+1 (302) 555-0100",
+    email: "support@summitbank.example",
+    hours: "24/7 Digital & Phone Support",
+  },
+  {
+    name: "Commercial & Business Treasury",
+    phone: "+1 (215) 555-0192",
+    email: "treasury@summitbank.example",
+    hours: "Mon–Fri, 8:00 AM – 6:00 PM EST",
+  },
+  {
+    name: "Lending & Credit Underwriting",
+    phone: "+1 (302) 555-0105",
+    email: "loans@summitbank.example",
+    hours: "Mon–Fri, 8:30 AM – 5:30 PM EST",
+  },
+  {
+    name: "24/7 Fraud & Lost Card Emergency",
+    phone: "+1 (800) 555-0144",
+    email: "security@summitbank.example",
+    hours: "24 Hours / 7 Days a Week",
+  },
+] as const;

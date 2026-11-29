@@ -1,90 +1,74 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Menu, X, Phone } from "lucide-react";
+import { useState } from "react";
+import { Menu, X, Mail, User, ArrowRight } from "lucide-react";
 
-import { NAV, SITE } from "@/lib/site-data";
-import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-
-function Logo() {
-  return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center bg-primary">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-          <path d="M2 19 9 6l4 7 2.5-4L22 19Z" fill="var(--primary-foreground)" />
-        </svg>
-      </span>
-      <span className="leading-none">
-        <span className="block font-display text-base font-bold tracking-tight">
-          SUMMIT
-        </span>
-        <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Financial Recovery
-        </span>
-      </span>
-    </Link>
-  );
-}
+import { NAV } from "@/lib/site-data";
+import { useBanking } from "@/lib/banking/store";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(!!session);
-    });
-    supabase.auth.getSession().then(({ data: s }) => setSignedIn(!!s.session));
-    return () => data.subscription.unsubscribe();
-  }, []);
+  const { currentUser } = useBanking();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-      <div className="hidden bg-ink text-ink-foreground lg:block">
-        <div className="container-page flex h-9 items-center justify-between text-xs">
-          <p className="text-ink-muted">{SITE.hours}</p>
-          <div className="flex items-center gap-5">
-            <a className="flex items-center gap-1.5 hover:text-primary" href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`}>
-              <Phone className="h-3.5 w-3.5" />
-              {SITE.phone}
-            </a>
-            <a className="hover:text-primary" href={`mailto:${SITE.email}`}>
-              {SITE.email}
-            </a>
-          </div>
-        </div>
-      </div>
-
+    <header className="sticky top-0 z-50 bg-[#1B2746] text-white border-b border-white/10">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Logo />
+        <div className="flex items-center gap-6">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0E8A8C] text-white font-display font-extrabold text-sm">
+              $
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight lowercase">
+              summit bank
+            </span>
+          </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex">
-          {NAV.map((item) => (
+          <nav className="hidden lg:flex items-center gap-2">
+            {NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                activeOptions={{ exact: item.to === "/" }}
+                className="rounded-full px-4 py-1.5 text-xs font-semibold tracking-wider text-white/80 transition-all hover:text-white [&.active]:border [&.active]:border-white/50 [&.active]:text-white [&.active]:bg-white/10"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="hidden lg:flex items-center gap-3">
+          <Link
+            to="/contact"
+            aria-label="Contact us"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#244B9A] shadow-sm transition-transform hover:scale-105"
+          >
+            <Mail className="h-4 w-4" />
+          </Link>
+
+          {currentUser ? (
             <Link
-              key={item.to}
-              to={item.to}
-              className="text-sm font-semibold text-foreground/80 transition-colors hover:text-primary [&.active]:text-primary"
+              to="/banking"
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#244B9A] px-5 py-1.5 text-xs font-semibold tracking-wider text-white transition-colors hover:bg-[#1e3f82]"
             >
-              {item.label}
+              <User className="h-3.5 w-3.5" />
+              <span>PORTAL ({(currentUser.fullName.split(" ")[0] ?? "USER").toUpperCase()})</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-3 lg:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to={signedIn ? "/dashboard" : "/auth"}>
-              {signedIn ? "My portal" : "Client login"}
+          ) : (
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white px-5 py-1.5 text-xs font-bold tracking-wider text-[#244B9A] transition-colors hover:bg-white/90"
+            >
+              <User className="h-3.5 w-3.5" />
+              <span>LOGIN</span>
             </Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link to="/contact">Start a claim</Link>
-          </Button>
+          )}
         </div>
 
         <button
           type="button"
           aria-label="Toggle navigation"
-          className="lg:hidden"
+          className="lg:hidden text-white"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -92,27 +76,46 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background lg:hidden">
-          <nav className="container-page flex flex-col py-2">
+        <div className="border-t border-white/10 bg-[#244B9A] lg:hidden">
+          <nav className="container-page flex flex-col py-3 gap-1">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="border-b border-border py-3 text-sm font-semibold"
+                className="rounded-lg px-3 py-2.5 text-xs font-semibold tracking-wider text-white/90 hover:bg-white/10"
               >
                 {item.label}
               </Link>
             ))}
-            <div className="flex gap-3 py-4">
-              <Button asChild variant="outline" className="flex-1" onClick={() => setOpen(false)}>
-                <Link to={signedIn ? "/dashboard" : "/auth"}>
-                  {signedIn ? "My portal" : "Client login"}
+            <div className="flex gap-2 pt-3 border-t border-white/15 mt-2">
+              {currentUser ? (
+                <Link
+                  to="/banking"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full bg-white py-2 text-center text-xs font-bold text-[#244B9A]"
+                >
+                  ONLINE BANKING
                 </Link>
-              </Button>
-              <Button asChild className="flex-1" onClick={() => setOpen(false)}>
-                <Link to="/contact">Start a claim</Link>
-              </Button>
+              ) : (
+                <>
+                  <Link
+                    to="/auth"
+                    onClick={() => setOpen(false)}
+                    className="flex-1 rounded-full border border-white/50 py-2 text-center text-xs font-bold text-white"
+                  >
+                    LOGIN
+                  </Link>
+                  <Link
+                    to="/auth"
+                    search={{ mode: "register" }}
+                    onClick={() => setOpen(false)}
+                    className="flex-1 rounded-full bg-white py-2 text-center text-xs font-bold text-[#244B9A]"
+                  >
+                    OPEN ACCOUNT
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         </div>
