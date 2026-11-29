@@ -15,7 +15,8 @@ export type PortalId = "customer" | "staff" | "admin" | "management";
 export type CustomerClassification = "individual" | "business" | "organization" | "vip";
 export type CustomerStatus = "pending" | "active" | "suspended" | "restricted" | "closed";
 export type KycStatus = "not_submitted" | "pending" | "verified" | "rejected";
-export type AccountTypeCode = "savings" | "current" | "fixed_deposit" | "business" | "foreign_currency";
+export type AccountTypeCode =
+  "savings" | "current" | "fixed_deposit" | "business" | "foreign_currency";
 export type AccountStatus = "pending" | "active" | "frozen" | "closed";
 
 export type TransactionType =
@@ -29,12 +30,65 @@ export type TransactionType =
   | "fx_conversion"
   | "interest_credit"
   | "fee"
-  | "reversal";
+  | "reversal"
+  | "refund_payout";
+
+export type RefundClaimType =
+  | "card_chargeback"
+  | "wire_recall"
+  | "crypto_tracing"
+  | "investment_fraud"
+  | "unauthorized_transfer"
+  | "merchant_dispute"
+  | "atm_dispense_error";
+
+export type RefundStage =
+  | "submitted"
+  | "under_review"
+  | "dispute_filed"
+  | "negotiation"
+  | "refunded"
+  | "declined"
+  | "closed";
+
+export interface RefundClaimUpdate {
+  id: string;
+  stage: RefundStage;
+  title: string;
+  notes: string;
+  authorName: string;
+  createdAt: string;
+}
+
+export interface RefundClaim {
+  id: string;
+  claimNumber: string;
+  customerId: string;
+  payoutAccountId: string;
+  disputedTransactionId?: string | undefined;
+  claimType: RefundClaimType;
+  stage: RefundStage;
+  amountLost: number;
+  amountRefunded: number;
+  currency: string;
+  incidentDate: string;
+  paymentRail: string;
+  counterpartyName: string;
+  externalReference?: string | undefined;
+  evidenceSummary: string;
+  assignedOfficer?: string | undefined;
+  payoutTransactionId?: string | undefined;
+  declineReason?: string | undefined;
+  updates: RefundClaimUpdate[];
+  createdAt: string;
+  updatedAt: string;
+}
 
 export type TransactionStatus = "pending" | "successful" | "failed" | "reversed" | "cancelled";
 export type DepositMethod = "cash" | "mobile_money" | "bank_transfer" | "cheque";
 export type WithdrawalMethod = "cash" | "atm" | "mobile";
-export type TransferKind = "internal" | "interbank" | "international" | "mobile_money" | "beneficiary";
+export type TransferKind =
+  "internal" | "interbank" | "international" | "mobile_money" | "beneficiary";
 export type BillCategory =
   | "electricity"
   | "water"
@@ -240,7 +294,8 @@ export interface TransferRecord {
   fee: number;
   currency: string;
   status: TransactionStatus | "scheduled";
-  trackingStage: "initiated" | "compliance_check" | "clearing" | "settled" | "reversed" | "scheduled";
+  trackingStage:
+    "initiated" | "compliance_check" | "clearing" | "settled" | "reversed" | "scheduled";
   scheduledFor?: string | undefined;
   recurrenceInterval?: "none" | "weekly" | "monthly" | undefined;
   createdAt: string;
@@ -260,7 +315,8 @@ export interface BankCard {
   dailyLimit: number;
   atmLimit: number;
   spentToday: number;
-  status: "requested" | "issued" | "active" | "blocked_temp" | "blocked_perm" | "replaced" | "expired";
+  status:
+    "requested" | "issued" | "active" | "blocked_temp" | "blocked_perm" | "replaced" | "expired";
   createdAt: string;
 }
 
@@ -287,7 +343,15 @@ export interface Loan {
   outstandingBalance: number;
   creditScore: number;
   purpose: string;
-  status: "applied" | "under_review" | "approved" | "rejected" | "active" | "overdue" | "restructured" | "closed";
+  status:
+    | "applied"
+    | "under_review"
+    | "approved"
+    | "rejected"
+    | "active"
+    | "overdue"
+    | "restructured"
+    | "closed";
   rejectionReason?: string | undefined;
   reviewedBy?: string | undefined;
   disbursedAt?: string | undefined;
@@ -331,7 +395,15 @@ export interface SavingsInvestment {
 export interface BankNotification {
   id: string;
   userId: string;
-  category: "transaction" | "deposit" | "withdrawal" | "login" | "low_balance" | "loan_reminder" | "otp" | "system";
+  category:
+    | "transaction"
+    | "deposit"
+    | "withdrawal"
+    | "login"
+    | "low_balance"
+    | "loan_reminder"
+    | "otp"
+    | "system";
   channel: "email" | "sms" | "push" | "in_app";
   title: string;
   message: string;
@@ -520,6 +592,7 @@ export interface BankingState {
   devices: UserDevice[];
   auditLogs: AuditLog[];
   statements: StatementRecord[];
+  refundClaims: RefundClaim[];
   config: SystemConfig;
   rolePermissions: Record<BankingRole, string[]>;
 }

@@ -11,7 +11,8 @@ export const ROLE_DEFINITIONS: Record<BankingRole, RoleDefinition> = {
   super_admin: {
     code: "super_admin",
     label: "Super Administrator",
-    description: "Controls the entire banking platform, configurations, and administrator accounts.",
+    description:
+      "Controls the entire banking platform, configurations, and administrator accounts.",
     portals: ["customer", "staff", "admin", "management"],
   },
   bank_admin: {
@@ -47,7 +48,8 @@ export const ROLE_DEFINITIONS: Record<BankingRole, RoleDefinition> = {
   auditor: {
     code: "auditor",
     label: "Auditor",
-    description: "Reviews financial activities, audit trails, fraud alerts, and compliance records.",
+    description:
+      "Reviews financial activities, audit trails, fraud alerts, and compliance records.",
     portals: ["management", "admin"],
   },
   customer: {
@@ -88,6 +90,9 @@ export const ALL_PERMISSIONS = [
   "admin.config",
   "admin.backup",
   "audit.view",
+  "refunds.submit",
+  "refunds.manage",
+  "refunds.approve",
 ] as const;
 
 export type PermissionCode = (typeof ALL_PERMISSIONS)[number];
@@ -112,6 +117,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<BankingRole, string[]> = {
     "atm.manage",
     "reports.view",
     "audit.view",
+    "refunds.submit",
+    "refunds.manage",
+    "refunds.approve",
   ],
   teller: [
     "customers.view",
@@ -121,6 +129,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<BankingRole, string[]> = {
     "transfers.execute",
     "bills.pay",
     "fx.trade",
+    "refunds.submit",
   ],
   loan_officer: [
     "customers.view",
@@ -136,6 +145,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<BankingRole, string[]> = {
     "reports.view",
     "audit.view",
     "fx.manage_rates",
+    "refunds.approve",
   ],
   auditor: [
     "customers.view",
@@ -145,6 +155,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<BankingRole, string[]> = {
     "compliance.report",
     "reports.view",
     "audit.view",
+    "refunds.manage",
   ],
   customer: [
     "accounts.view",
@@ -156,6 +167,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<BankingRole, string[]> = {
     "bills.pay",
     "savings.manage",
     "fx.trade",
+    "refunds.submit",
   ],
 };
 

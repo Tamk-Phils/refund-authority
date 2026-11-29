@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 import { createSeedState } from "./seed";
 import type { EngineResult } from "./engine";
@@ -31,7 +39,10 @@ export function BankingProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as BankingState;
         if (parsed && parsed.version === 2 && Array.isArray(parsed.accounts)) {
-          setState(parsed);
+          setState({
+            ...parsed,
+            refundClaims: Array.isArray(parsed.refundClaims) ? parsed.refundClaims : [],
+          });
         }
       }
     } catch {
@@ -78,10 +89,13 @@ export function BankingProvider({ children }: { children: ReactNode }) {
     return result;
   }, []);
 
-  const updateState = useCallback((updater: (s: BankingState) => BankingState, toastMsg?: string) => {
-    setState((prev) => updater(prev));
-    if (toastMsg) toast.success(toastMsg);
-  }, []);
+  const updateState = useCallback(
+    (updater: (s: BankingState) => BankingState, toastMsg?: string) => {
+      setState((prev) => updater(prev));
+      if (toastMsg) toast.success(toastMsg);
+    },
+    [],
+  );
 
   const switchUser = useCallback((userId: string) => {
     setState((prev) => {
@@ -154,7 +168,9 @@ export function formatMoney(amount: number, currency = "USD"): string {
 
 export function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
   const escape = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
+  const csv = [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join(
+    "\n",
+  );
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

@@ -16,7 +16,10 @@ export function buildAmortizationSchedule(
     r === 0
       ? Number((principal / termMonths).toFixed(2))
       : Number(
-          ((principal * r * Math.pow(1 + r, termMonths)) / (Math.pow(1 + r, termMonths) - 1)).toFixed(2),
+          (
+            (principal * r * Math.pow(1 + r, termMonths)) /
+            (Math.pow(1 + r, termMonths) - 1)
+          ).toFixed(2),
         );
 
   let remaining = principal;
@@ -28,7 +31,9 @@ export function buildAmortizationSchedule(
     due.setMonth(due.getMonth() + i);
     const interest = Number((remaining * r).toFixed(2));
     const principalPortion =
-      i === termMonths ? Number(remaining.toFixed(2)) : Number((monthlyPayment - interest).toFixed(2));
+      i === termMonths
+        ? Number(remaining.toFixed(2))
+        : Number((monthlyPayment - interest).toFixed(2));
     const totalDue = Number((principalPortion + interest).toFixed(2));
     remaining = Math.max(0, Number((remaining - principalPortion).toFixed(2)));
 
@@ -652,16 +657,116 @@ export function createSeedState(): BankingState {
       },
     ],
     ledgerEntries: [
-      { id: "le-1", transactionId: "tx-open-1", transactionRef: "TXN-20260901-0001", glAccountCode: "1010-CASH-VAULT", direction: "debit", amount: 48500, currency: "USD", createdAt: daysAgo(30) },
-      { id: "le-2", transactionId: "tx-open-1", transactionRef: "TXN-20260901-0001", accountId: "acc-1", glAccountCode: "2010-CUSTOMER-DEPOSITS", direction: "credit", amount: 48500, currency: "USD", balanceAfter: 48500, createdAt: daysAgo(30) },
-      { id: "le-3", transactionId: "tx-open-2", transactionRef: "TXN-20260902-0002", glAccountCode: "1010-CASH-VAULT", direction: "debit", amount: 125000, currency: "USD", createdAt: daysAgo(24) },
-      { id: "le-4", transactionId: "tx-open-2", transactionRef: "TXN-20260902-0002", accountId: "acc-2", glAccountCode: "2010-CUSTOMER-DEPOSITS", direction: "credit", amount: 125000, currency: "USD", balanceAfter: 125000, createdAt: daysAgo(24) },
-      { id: "le-5", transactionId: "tx-open-3", transactionRef: "TXN-20260905-0003", glAccountCode: "1020-FX-NOSTRO", direction: "debit", amount: 18400, currency: "EUR", createdAt: daysAgo(18) },
-      { id: "le-6", transactionId: "tx-open-3", transactionRef: "TXN-20260905-0003", accountId: "acc-3", glAccountCode: "2010-CUSTOMER-DEPOSITS", direction: "credit", amount: 18400, currency: "EUR", balanceAfter: 18400, createdAt: daysAgo(18) },
-      { id: "le-7", transactionId: "tx-open-4", transactionRef: "TXN-20260908-0004", glAccountCode: "1015-CLEARING-SETTLEMENT", direction: "debit", amount: 342000, currency: "USD", createdAt: daysAgo(12) },
-      { id: "le-8", transactionId: "tx-open-4", transactionRef: "TXN-20260908-0004", accountId: "acc-4", glAccountCode: "2010-CUSTOMER-DEPOSITS", direction: "credit", amount: 342000, currency: "USD", balanceAfter: 342000, createdAt: daysAgo(12) },
-      { id: "le-9", transactionId: "tx-open-5", transactionRef: "TXN-20260910-0005", glAccountCode: "1015-CLEARING-SETTLEMENT", direction: "debit", amount: 14250, currency: "USD", createdAt: daysAgo(6) },
-      { id: "le-10", transactionId: "tx-open-5", transactionRef: "TXN-20260910-0005", accountId: "acc-5", glAccountCode: "2010-CUSTOMER-DEPOSITS", direction: "credit", amount: 14250, currency: "USD", balanceAfter: 14250, createdAt: daysAgo(6) },
+      {
+        id: "le-1",
+        transactionId: "tx-open-1",
+        transactionRef: "TXN-20260901-0001",
+        glAccountCode: "1010-CASH-VAULT",
+        direction: "debit",
+        amount: 48500,
+        currency: "USD",
+        createdAt: daysAgo(30),
+      },
+      {
+        id: "le-2",
+        transactionId: "tx-open-1",
+        transactionRef: "TXN-20260901-0001",
+        accountId: "acc-1",
+        glAccountCode: "2010-CUSTOMER-DEPOSITS",
+        direction: "credit",
+        amount: 48500,
+        currency: "USD",
+        balanceAfter: 48500,
+        createdAt: daysAgo(30),
+      },
+      {
+        id: "le-3",
+        transactionId: "tx-open-2",
+        transactionRef: "TXN-20260902-0002",
+        glAccountCode: "1010-CASH-VAULT",
+        direction: "debit",
+        amount: 125000,
+        currency: "USD",
+        createdAt: daysAgo(24),
+      },
+      {
+        id: "le-4",
+        transactionId: "tx-open-2",
+        transactionRef: "TXN-20260902-0002",
+        accountId: "acc-2",
+        glAccountCode: "2010-CUSTOMER-DEPOSITS",
+        direction: "credit",
+        amount: 125000,
+        currency: "USD",
+        balanceAfter: 125000,
+        createdAt: daysAgo(24),
+      },
+      {
+        id: "le-5",
+        transactionId: "tx-open-3",
+        transactionRef: "TXN-20260905-0003",
+        glAccountCode: "1020-FX-NOSTRO",
+        direction: "debit",
+        amount: 18400,
+        currency: "EUR",
+        createdAt: daysAgo(18),
+      },
+      {
+        id: "le-6",
+        transactionId: "tx-open-3",
+        transactionRef: "TXN-20260905-0003",
+        accountId: "acc-3",
+        glAccountCode: "2010-CUSTOMER-DEPOSITS",
+        direction: "credit",
+        amount: 18400,
+        currency: "EUR",
+        balanceAfter: 18400,
+        createdAt: daysAgo(18),
+      },
+      {
+        id: "le-7",
+        transactionId: "tx-open-4",
+        transactionRef: "TXN-20260908-0004",
+        glAccountCode: "1015-CLEARING-SETTLEMENT",
+        direction: "debit",
+        amount: 342000,
+        currency: "USD",
+        createdAt: daysAgo(12),
+      },
+      {
+        id: "le-8",
+        transactionId: "tx-open-4",
+        transactionRef: "TXN-20260908-0004",
+        accountId: "acc-4",
+        glAccountCode: "2010-CUSTOMER-DEPOSITS",
+        direction: "credit",
+        amount: 342000,
+        currency: "USD",
+        balanceAfter: 342000,
+        createdAt: daysAgo(12),
+      },
+      {
+        id: "le-9",
+        transactionId: "tx-open-5",
+        transactionRef: "TXN-20260910-0005",
+        glAccountCode: "1015-CLEARING-SETTLEMENT",
+        direction: "debit",
+        amount: 14250,
+        currency: "USD",
+        createdAt: daysAgo(6),
+      },
+      {
+        id: "le-10",
+        transactionId: "tx-open-5",
+        transactionRef: "TXN-20260910-0005",
+        accountId: "acc-5",
+        glAccountCode: "2010-CUSTOMER-DEPOSITS",
+        direction: "credit",
+        amount: 14250,
+        currency: "USD",
+        balanceAfter: 14250,
+        createdAt: daysAgo(6),
+      },
     ],
     deposits: [
       {
@@ -977,7 +1082,8 @@ export function createSeedState(): BankingState {
         category: "aml",
         severity: "high",
         status: "investigating",
-        notes: "Corporate treasury funding from verified business account — awaiting invoice verification.",
+        notes:
+          "Corporate treasury funding from verified business account — awaiting invoice verification.",
         createdAt: daysAgo(2),
       },
     ],
@@ -1113,6 +1219,94 @@ export function createSeedState(): BankingState {
       },
     ],
     statements: [],
+    refundClaims: [
+      {
+        id: "clm-1",
+        claimNumber: "CLM-2026-4810",
+        customerId: "cust-1",
+        payoutAccountId: "acc-1",
+        claimType: "card_chargeback",
+        stage: "dispute_filed",
+        amountLost: 3850,
+        amountRefunded: 0,
+        currency: "USD",
+        incidentDate: daysAgo(14).slice(0, 10),
+        paymentRail: "Visa Debit ****8821",
+        counterpartyName: "Apex Global Markets Ltd",
+        externalReference: "VISA-DISP-99104",
+        evidenceSummary:
+          "Unauthorized recurring platform charges after written cancellation notice.",
+        assignedOfficer: "Miriam Al-Mansoor",
+        updates: [
+          {
+            id: "clmu-1",
+            stage: "submitted",
+            title: "Refund Claim Registered",
+            notes:
+              "Evidence packet received and mapped to Visa Reason Code 13.2 (Cancelled Recurring).",
+            authorName: "System Intake",
+            createdAt: daysAgo(12),
+          },
+          {
+            id: "clmu-2",
+            stage: "under_review",
+            title: "Analyst Assigned & Eligibility Confirmed",
+            notes: "Transaction verified within 120-day chargeback window.",
+            authorName: "Miriam Al-Mansoor",
+            createdAt: daysAgo(9),
+          },
+          {
+            id: "clmu-3",
+            stage: "dispute_filed",
+            title: "Formal Chargeback Filed with Acquirer",
+            notes:
+              "Submitted compelling evidence to acquiring bank; awaiting representment response.",
+            authorName: "Miriam Al-Mansoor",
+            createdAt: daysAgo(4),
+          },
+        ],
+        createdAt: daysAgo(12),
+        updatedAt: daysAgo(4),
+      },
+      {
+        id: "clm-2",
+        claimNumber: "CLM-2026-4402",
+        customerId: "cust-2",
+        payoutAccountId: "acc-4",
+        claimType: "wire_recall",
+        stage: "refunded",
+        amountLost: 12500,
+        amountRefunded: 12500,
+        currency: "USD",
+        incidentDate: daysAgo(28).slice(0, 10),
+        paymentRail: "SWIFT International Wire",
+        counterpartyName: "Misdirected Vendor Escrow",
+        externalReference: "SWIFT-MT192-8821",
+        evidenceSummary: "Recall issued under MT192 for compromised vendor invoice.",
+        assignedOfficer: "David Okafor",
+        updates: [
+          {
+            id: "clmu-4",
+            stage: "submitted",
+            title: "Emergency Wire Recall Initiated",
+            notes: "MT192 cancellation notice dispatched to correspondent bank.",
+            authorName: "System Intake",
+            createdAt: daysAgo(27),
+          },
+          {
+            id: "clmu-5",
+            stage: "refunded",
+            title: "Full Refund Credited to Business Account",
+            notes:
+              "Beneficiary bank returned $12,500.00 and funds were posted to account 20020004201.",
+            authorName: "David Okafor",
+            createdAt: daysAgo(21),
+          },
+        ],
+        createdAt: daysAgo(27),
+        updatedAt: daysAgo(21),
+      },
+    ],
     config: {
       bankName: "Summit Core Banking",
       baseCurrency: "USD",

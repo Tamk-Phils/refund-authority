@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   Home,
+  BadgeDollarSign,
 } from "lucide-react";
 import { useBanking } from "@/lib/banking/store";
 import { canAccessPortal, ROLE_DEFINITIONS } from "@/lib/banking/rbac";
@@ -36,6 +37,7 @@ import { FxAtmPanel } from "./panels/fx-atm-panel";
 import { StaffBranchPanel } from "./panels/staff-branch-panel";
 import { SecurityCompliancePanel } from "./panels/security-compliance-panel";
 import { ReportsAdminPanel } from "./panels/reports-admin-panel";
+import { RefundsPanel } from "./panels/refunds-panel";
 
 interface NavItem {
   id: string;
@@ -46,18 +48,97 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Dashboard", group: "Everyday Banking", icon: LayoutDashboard, portals: ["customer", "staff", "admin", "management"] },
-  { id: "accounts", label: "Bank Accounts", group: "Everyday Banking", icon: Landmark, portals: ["customer", "staff", "admin"] },
-  { id: "deposits", label: "Deposits & Withdrawals", group: "Everyday Banking", icon: ArrowDownUp, portals: ["customer", "staff"] },
-  { id: "transfers", label: "Money Transfers", group: "Everyday Banking", icon: Send, portals: ["customer", "staff"] },
-  { id: "transactions", label: "Transactions & Ledger", group: "Everyday Banking", icon: BookOpen, portals: ["customer", "staff", "admin", "management"] },
-  { id: "cards", label: "Cards", group: "Cards, Loans & Wealth", icon: CreditCard, portals: ["customer", "staff", "admin"] },
-  { id: "loans", label: "Loans & Credit", group: "Cards, Loans & Wealth", icon: HandCoins, portals: ["customer", "staff", "management"] },
-  { id: "bills", label: "Bills & Savings", group: "Cards, Loans & Wealth", icon: Receipt, portals: ["customer", "staff"] },
-  { id: "fx", label: "Foreign Exchange & ATMs", group: "Cards, Loans & Wealth", icon: ArrowLeftRight, portals: ["customer", "staff", "admin"] },
-  { id: "staff", label: "Customers, Staff & Branches", group: "Bank Operations", icon: Building2, portals: ["staff", "admin", "management"] },
-  { id: "security", label: "Security & Compliance", group: "Bank Operations", icon: ShieldCheck, portals: ["admin", "management"] },
-  { id: "reports", label: "Reports & Admin", group: "Bank Operations", icon: BarChart3, portals: ["admin", "management"] },
+  {
+    id: "overview",
+    label: "Dashboard",
+    group: "Everyday Banking",
+    icon: LayoutDashboard,
+    portals: ["customer", "staff", "admin", "management"],
+  },
+  {
+    id: "accounts",
+    label: "Bank Accounts",
+    group: "Everyday Banking",
+    icon: Landmark,
+    portals: ["customer", "staff", "admin"],
+  },
+  {
+    id: "deposits",
+    label: "Deposits & Withdrawals",
+    group: "Everyday Banking",
+    icon: ArrowDownUp,
+    portals: ["customer", "staff"],
+  },
+  {
+    id: "transfers",
+    label: "Money Transfers",
+    group: "Everyday Banking",
+    icon: Send,
+    portals: ["customer", "staff"],
+  },
+  {
+    id: "transactions",
+    label: "Transactions & Ledger",
+    group: "Everyday Banking",
+    icon: BookOpen,
+    portals: ["customer", "staff", "admin", "management"],
+  },
+  {
+    id: "refunds",
+    label: "Refunds & Disputes",
+    group: "Everyday Banking",
+    icon: BadgeDollarSign,
+    portals: ["customer", "staff", "admin", "management"],
+  },
+  {
+    id: "cards",
+    label: "Cards",
+    group: "Cards, Loans & Wealth",
+    icon: CreditCard,
+    portals: ["customer", "staff", "admin"],
+  },
+  {
+    id: "loans",
+    label: "Loans & Credit",
+    group: "Cards, Loans & Wealth",
+    icon: HandCoins,
+    portals: ["customer", "staff", "management"],
+  },
+  {
+    id: "bills",
+    label: "Bills & Savings",
+    group: "Cards, Loans & Wealth",
+    icon: Receipt,
+    portals: ["customer", "staff"],
+  },
+  {
+    id: "fx",
+    label: "Foreign Exchange & ATMs",
+    group: "Cards, Loans & Wealth",
+    icon: ArrowLeftRight,
+    portals: ["customer", "staff", "admin"],
+  },
+  {
+    id: "staff",
+    label: "Customers, Staff & Branches",
+    group: "Bank Operations",
+    icon: Building2,
+    portals: ["staff", "admin", "management"],
+  },
+  {
+    id: "security",
+    label: "Security & Compliance",
+    group: "Bank Operations",
+    icon: ShieldCheck,
+    portals: ["admin", "management"],
+  },
+  {
+    id: "reports",
+    label: "Reports & Admin",
+    group: "Bank Operations",
+    icon: BarChart3,
+    portals: ["admin", "management"],
+  },
 ];
 
 const PORTALS: { id: PortalId; label: string }[] = [
@@ -82,10 +163,12 @@ export function BankingShell() {
   const allowedPortals = PORTALS.filter((p) => canAccessPortal(currentUser.role, p.id));
   const effectivePortal = allowedPortals.some((p) => p.id === portal)
     ? portal
-    : allowedPortals[0]?.id ?? "customer";
+    : (allowedPortals[0]?.id ?? "customer");
 
   const visibleNav = NAV_ITEMS.filter((n) => n.portals.includes(effectivePortal));
-  const effectiveTab = visibleNav.some((n) => n.id === activeTab) ? activeTab : visibleNav[0]?.id ?? "overview";
+  const effectiveTab = visibleNav.some((n) => n.id === activeTab)
+    ? activeTab
+    : (visibleNav[0]?.id ?? "overview");
 
   const groupedNav = (["Everyday Banking", "Cards, Loans & Wealth", "Bank Operations"] as const)
     .map((group) => ({
@@ -116,6 +199,8 @@ export function BankingShell() {
         return <TransfersPanel />;
       case "transactions":
         return <TransactionsPanel />;
+      case "refunds":
+        return <RefundsPanel />;
       case "cards":
         return <CardsPanel />;
       case "loans":
@@ -154,7 +239,9 @@ export function BankingShell() {
                 $
               </span>
               <div className="leading-none">
-                <span className="block font-display text-sm font-bold tracking-tight lowercase">summit bank</span>
+                <span className="block font-display text-sm font-bold tracking-tight lowercase">
+                  summit bank
+                </span>
                 <span className="block text-[10px] uppercase tracking-widest text-muted-foreground">
                   Online Banking
                 </span>
@@ -178,6 +265,20 @@ export function BankingShell() {
                   </button>
                 ))}
               </div>
+            )}
+            {allowedPortals.length > 1 && (
+              <select
+                className="md:hidden h-8 max-w-28 rounded-md border border-input bg-background px-2 text-xs"
+                aria-label="Select banking portal"
+                value={effectivePortal}
+                onChange={(event) => setPortal(event.target.value as PortalId)}
+              >
+                {allowedPortals.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
             )}
           </div>
 
@@ -240,10 +341,15 @@ export function BankingShell() {
             <p className="py-4 text-center text-xs text-muted-foreground">No notifications yet.</p>
           ) : (
             myNotifs.slice(0, 12).map((n) => (
-              <div key={n.id} className={`rounded border p-2 text-xs ${n.isRead ? "border-border" : "border-primary/40 bg-accent/20"}`}>
+              <div
+                key={n.id}
+                className={`rounded border p-2 text-xs ${n.isRead ? "border-border" : "border-primary/40 bg-accent/20"}`}
+              >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{n.title}</span>
-                  <Badge variant="outline" className="text-[9px] uppercase">{n.channel}</Badge>
+                  <Badge variant="outline" className="text-[9px] uppercase">
+                    {n.channel}
+                  </Badge>
                 </div>
                 <p className="text-muted-foreground mt-0.5">{n.message}</p>
               </div>
@@ -253,7 +359,15 @@ export function BankingShell() {
       )}
 
       {/* Main Workspace */}
-      <div className="flex flex-1">
+      <div className="relative flex flex-1 min-w-0">
+        {mobileMenu && (
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="fixed inset-14 z-20 bg-black/40 lg:hidden"
+            onClick={() => setMobileMenu(false)}
+          />
+        )}
         <aside
           className={`${
             mobileMenu ? "block fixed inset-y-14 left-0 z-30" : "hidden"
@@ -290,7 +404,9 @@ export function BankingShell() {
           ))}
         </aside>
 
-        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">{renderPanel()}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-4 md:p-6 max-w-7xl w-full mx-auto">
+          {renderPanel()}
+        </main>
       </div>
     </div>
   );

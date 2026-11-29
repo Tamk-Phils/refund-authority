@@ -1,4 +1,5 @@
 import { buildAmortizationSchedule } from "./seed";
+import { hasPermission } from "./rbac";
 import type {
   AccountStatus,
   AccountTypeCode,
@@ -17,6 +18,9 @@ import type {
   KycStatus,
   LedgerEntry,
   Loan,
+  RefundClaim,
+  RefundClaimType,
+  RefundStage,
   SavingsInvestment,
   Transaction,
   TransactionType,
@@ -385,7 +389,12 @@ export function postDoubleEntry(
     `${params.description} (${params.currency} ${amount.toFixed(2)}${fee > 0 ? ` + fee ${fee.toFixed(2)}` : ""})`,
   );
 
-  return { ok: true, message: `Transaction ${ref} settled successfully.`, state: nextState, data: tx };
+  return {
+    ok: true,
+    message: `Transaction ${ref} settled successfully.`,
+    state: nextState,
+    data: tx,
+  };
 }
 
 // ============================================================================
@@ -418,7 +427,8 @@ export function registerCustomer(
   const userId = uid("usr");
   const custId = uid("cust");
   const branch = state.branches.find((b) => b.id === input.branchId) ?? state.branches[0]!;
-  const acctType = state.accountTypes.find((t) => t.code === input.initialAccountType) ?? state.accountTypes[0]!;
+  const acctType =
+    state.accountTypes.find((t) => t.code === input.initialAccountType) ?? state.accountTypes[0]!;
 
   const newUser = {
     id: userId,
@@ -489,9 +499,20 @@ export function registerCustomer(
     "Welcome to Summit Core Banking",
     `Your customer profile (${newCustomer.customerNumber}) and account ${newAccount.accountNumber} are ready.`,
   );
-  next = appendAudit(next, "CUSTOMER_REGISTERED", "customer", newCustomer.customerNumber, `Registered ${newCustomer.fullName}`);
+  next = appendAudit(
+    next,
+    "CUSTOMER_REGISTERED",
+    "customer",
+    newCustomer.customerNumber,
+    `Registered ${newCustomer.fullName}`,
+  );
 
-  return { ok: true, message: `Customer ${newCustomer.customerNumber} registered with account ${newAccount.accountNumber}.`, state: next, data: newCustomer };
+  return {
+    ok: true,
+    message: `Customer ${newCustomer.customerNumber} registered with account ${newAccount.accountNumber}.`,
+    state: next,
+    data: newCustomer,
+  };
 }
 
 export function loginUser(
@@ -544,7 +565,14 @@ export function loginUser(
         expiresAt: new Date(Date.now() + 5 * 60000).toISOString(),
       },
     };
-    next = pushNotification(next, user.id, "otp", "sms", "Your One-Time Password (OTP)", `Use code ${otpCode} to complete sign-in. Expires in 5 minutes.`);
+    next = pushNotification(
+      next,
+      user.id,
+      "otp",
+      "sms",
+      "Your One-Time Password (OTP)",
+      `Use code ${otpCode} to complete sign-in. Expires in 5 minutes.`,
+    );
     return {
       ok: true,
       message: `2FA required. OTP sent via SMS (Demo OTP: ${otpCode}).`,
@@ -564,7 +592,10 @@ export function verify2faOtp(state: BankingState, code: string): EngineResult {
   return completeSignIn({ ...state, pending2fa: null }, state.pending2fa.userId);
 }
 
-export function completeSignIn(state: BankingState, userId: string): EngineResult<{ requires2fa: boolean }> {
+export function completeSignIn(
+  state: BankingState,
+  userId: string,
+): EngineResult<{ requires2fa: boolean }> {
   const user = state.users.find((u) => u.id === userId);
   if (!user) return { ok: false, message: "User not found.", state };
   const ts = nowIso();
@@ -588,9 +619,21 @@ export function completeSignIn(state: BankingState, userId: string): EngineResul
       ...state.sessions,
     ],
   };
-  next = pushNotification(next, userId, "login", "email", "New Login Alert", `Signed in as ${user.fullName} from Web Browser Session.`);
+  next = pushNotification(
+    next,
+    userId,
+    "login",
+    "email",
+    "New Login Alert",
+    `Signed in as ${user.fullName} from Web Browser Session.`,
+  );
   next = appendAudit(next, "USER_LOGIN", "user", user.id, `${user.email} signed in (${user.role})`);
-  return { ok: true, message: `Signed in as ${user.fullName}.`, state: next, data: { requires2fa: false } };
+  return {
+    ok: true,
+    message: `Signed in as ${user.fullName}.`,
+    state: next,
+    data: { requires2fa: false },
+  };
 }
 
 // ============================================================================
@@ -610,7 +653,8 @@ export function createBankAccount(
   const cust = state.customers.find((c) => c.id === input.customerId);
   if (!cust) return { ok: false, message: "Customer not found.", state };
   const branch = state.branches.find((b) => b.id === input.branchId) ?? state.branches[0]!;
-  const cfg = state.accountTypes.find((t) => t.code === input.accountType) ?? state.accountTypes[0]!;
+  const cfg =
+    state.accountTypes.find((t) => t.code === input.accountType) ?? state.accountTypes[0]!;
   const joint = input.jointHolderCustomerId
     ? state.customers.find((c) => c.id === input.jointHolderCustomerId)
     : undefined;
@@ -636,7 +680,13 @@ export function createBankAccount(
   };
 
   let next: BankingState = { ...state, accounts: [acct, ...state.accounts] };
-  next = appendAudit(next, "ACCOUNT_CREATED", "account", acct.accountNumber, `Opened ${cfg.name} (${acct.currency}) for ${cust.fullName}`);
+  next = appendAudit(
+    next,
+    "ACCOUNT_CREATED",
+    "account",
+    acct.accountNumber,
+    `Opened ${cfg.name} (${acct.currency}) for ${cust.fullName}`,
+  );
 
   if (input.openingDeposit && input.openingDeposit > 0) {
     const dep = processDeposit(next, {
@@ -663,9 +713,17 @@ export function updateAccountStatus(
     return { ok: false, message: "Account balance must be 0.00 before closing.", state };
   }
   const accounts = state.accounts.map((a) =>
-    a.id === accountId ? { ...a, status, closedAt: status === "closed" ? nowIso() : a.closedAt } : a,
+    a.id === accountId
+      ? { ...a, status, closedAt: status === "closed" ? nowIso() : a.closedAt }
+      : a,
   );
-  const next = appendAudit({ ...state, accounts }, `ACCOUNT_${status.toUpperCase()}`, "account", acct.accountNumber, `Changed account status to ${status}`);
+  const next = appendAudit(
+    { ...state, accounts },
+    `ACCOUNT_${status.toUpperCase()}`,
+    "account",
+    acct.accountNumber,
+    `Changed account status to ${status}`,
+  );
   return { ok: true, message: `Account ${acct.accountNumber} marked ${status}.`, state: next };
 }
 
@@ -709,7 +767,9 @@ export function processDeposit(
     next = {
       ...next,
       branches: next.branches.map((b) =>
-        b.id === bId ? { ...b, vaultCashBalance: Number((b.vaultCashBalance + input.amount).toFixed(2)) } : b,
+        b.id === bId
+          ? { ...b, vaultCashBalance: Number((b.vaultCashBalance + input.amount).toFixed(2)) }
+          : b,
       ),
     };
   }
@@ -736,7 +796,12 @@ export function processDeposit(
     ],
   };
 
-  return { ok: true, message: `Deposit ${res.data.reference} confirmed.`, state: next, data: res.data };
+  return {
+    ok: true,
+    message: `Deposit ${res.data.reference} confirmed.`,
+    state: next,
+    data: res.data,
+  };
 }
 
 export function processWithdrawal(
@@ -755,7 +820,9 @@ export function processWithdrawal(
   // Check daily withdrawal limit
   const today = new Date().toISOString().slice(0, 10);
   const withdrawnToday = state.withdrawals
-    .filter((w) => w.accountId === acct.id && w.status === "successful" && w.createdAt.startsWith(today))
+    .filter(
+      (w) => w.accountId === acct.id && w.status === "successful" && w.createdAt.startsWith(today),
+    )
     .reduce((sum, w) => sum + w.amount, 0);
 
   if (withdrawnToday + input.amount > acct.dailyWithdrawalLimit) {
@@ -798,7 +865,12 @@ export function processWithdrawal(
     next = {
       ...next,
       branches: next.branches.map((b) =>
-        b.id === bId ? { ...b, vaultCashBalance: Math.max(0, Number((b.vaultCashBalance - input.amount).toFixed(2))) } : b,
+        b.id === bId
+          ? {
+              ...b,
+              vaultCashBalance: Math.max(0, Number((b.vaultCashBalance - input.amount).toFixed(2))),
+            }
+          : b,
       ),
     };
   }
@@ -808,7 +880,8 @@ export function processWithdrawal(
       atms: next.atms.map((a) => {
         if (a.id !== input.atmId) return a;
         const cashAvailable = Math.max(0, Number((a.cashAvailable - input.amount).toFixed(2)));
-        const status: AtmTerminal["status"] = cashAvailable < a.cashCapacity * 0.2 ? "low_cash" : a.status;
+        const status: AtmTerminal["status"] =
+          cashAvailable < a.cashCapacity * 0.2 ? "low_cash" : a.status;
         return { ...a, cashAvailable, status };
       }),
     };
@@ -836,7 +909,12 @@ export function processWithdrawal(
     ],
   };
 
-  return { ok: true, message: `Withdrawal ${res.data.reference} completed.`, state: next, data: res.data };
+  return {
+    ok: true,
+    message: `Withdrawal ${res.data.reference} completed.`,
+    state: next,
+    data: res.data,
+  };
 }
 
 export function processTransfer(
@@ -903,7 +981,17 @@ export function processTransfer(
         ...state.transfers,
       ],
     };
-    return { ok: true, message: `Scheduled transfer ${ref} created for ${input.scheduledFor}.`, state: appendAudit(next, "TRANSFER_SCHEDULED", "transfer", ref, `Scheduled ${src.currency} ${input.amount} to ${input.recipientName}`) };
+    return {
+      ok: true,
+      message: `Scheduled transfer ${ref} created for ${input.scheduledFor}.`,
+      state: appendAudit(
+        next,
+        "TRANSFER_SCHEDULED",
+        "transfer",
+        ref,
+        `Scheduled ${src.currency} ${input.amount} to ${input.recipientName}`,
+      ),
+    };
   }
 
   const destAcct = input.destinationAccountId
@@ -925,7 +1013,9 @@ export function processTransfer(
     creditGlCode: destAcct ? "2010-CUSTOMER-DEPOSITS" : "1015-CLEARING-SETTLEMENT",
     channel: "web",
     branchId: src.branchId,
-    description: input.description || `${input.kind} transfer to ${input.recipientName} (${input.recipientAccount})`,
+    description:
+      input.description ||
+      `${input.kind} transfer to ${input.recipientName} (${input.recipientAccount})`,
   });
   if (!res.ok || !res.data) return res;
 
@@ -958,11 +1048,19 @@ export function processTransfer(
   return { ok: true, message: `Transfer ${res.data.reference} settled.`, state: next };
 }
 
-export function reverseTransaction(state: BankingState, transactionId: string, reason: string): EngineResult {
+export function reverseTransaction(
+  state: BankingState,
+  transactionId: string,
+  reason: string,
+): EngineResult {
   const tx = state.transactions.find((t) => t.id === transactionId);
   if (!tx) return { ok: false, message: "Transaction not found.", state };
   if (tx.status !== "successful") {
-    return { ok: false, message: `Only successful transactions can be reversed (current: ${tx.status}).`, state };
+    return {
+      ok: false,
+      message: `Only successful transactions can be reversed (current: ${tx.status}).`,
+      state,
+    };
   }
 
   // Flip source and destination to create an immutable contra double-entry posting
@@ -995,13 +1093,19 @@ export function reverseTransaction(state: BankingState, transactionId: string, r
     ),
   };
 
-  return { ok: true, message: `Transaction ${tx.reference} reversed via contra entry.`, state: next };
+  return {
+    ok: true,
+    message: `Transaction ${tx.reference} reversed via contra entry.`,
+    state: next,
+  };
 }
 
 export function reconcileLedger(state: BankingState) {
   const byCurrency: Record<string, { debits: number; credits: number; balanced: boolean }> = {};
   for (const e of state.ledgerEntries) {
-    const bucket = byCurrency[e.currency] ?? (byCurrency[e.currency] = { debits: 0, credits: 0, balanced: true });
+    const bucket =
+      byCurrency[e.currency] ??
+      (byCurrency[e.currency] = { debits: 0, credits: 0, balanced: true });
     if (e.direction === "debit") bucket.debits += e.amount;
     else bucket.credits += e.amount;
   }
@@ -1014,7 +1118,9 @@ export function reconcileLedger(state: BankingState) {
   const accountDiscrepancies = state.accounts.map((a) => {
     const entries = state.ledgerEntries.filter((e) => e.accountId === a.id);
     const ledgerBal = Number(
-      entries.reduce((sum, e) => sum + (e.direction === "credit" ? e.amount : -e.amount), 0).toFixed(2),
+      entries
+        .reduce((sum, e) => sum + (e.direction === "credit" ? e.amount : -e.amount), 0)
+        .toFixed(2),
     );
     const diff = Number((a.currentBalance - ledgerBal).toFixed(2));
     return {
@@ -1081,7 +1187,12 @@ export function applyOrIssueCard(
     card.last4,
     `Created ${card.cardType} card ending ${card.last4}`,
   );
-  return { ok: true, message: `${card.cardType.toUpperCase()} card ending ${last4} ${card.status}.`, state: next, data: card };
+  return {
+    ok: true,
+    message: `${card.cardType.toUpperCase()} card ending ${last4} ${card.status}.`,
+    state: next,
+    data: card,
+  };
 }
 
 export function processCardPurchase(
@@ -1114,7 +1225,11 @@ export function processCardPurchase(
   const cards = res.state.cards.map((c) =>
     c.id === card.id ? { ...c, spentToday: Number((c.spentToday + amount).toFixed(2)) } : c,
   );
-  return { ok: true, message: `Card purchase of ${acct.currency} ${amount.toFixed(2)} at ${merchant} approved.`, state: { ...res.state, cards } };
+  return {
+    ok: true,
+    message: `Card purchase of ${acct.currency} ${amount.toFixed(2)} at ${merchant} approved.`,
+    state: { ...res.state, cards },
+  };
 }
 
 // ============================================================================
@@ -1122,9 +1237,13 @@ export function processCardPurchase(
 // ============================================================================
 export function evaluateCreditScore(state: BankingState, customerId: string) {
   const cust = state.customers.find((c) => c.id === customerId);
-  const custAccts = state.accounts.filter((a) => a.customerId === customerId && a.status === "active");
+  const custAccts = state.accounts.filter(
+    (a) => a.customerId === customerId && a.status === "active",
+  );
   const totalBalance = custAccts.reduce((s, a) => s + a.currentBalance, 0);
-  const overdueLoans = state.loans.filter((l) => l.customerId === customerId && l.status === "overdue").length;
+  const overdueLoans = state.loans.filter(
+    (l) => l.customerId === customerId && l.status === "overdue",
+  ).length;
 
   let score = 640;
   if (cust?.kycStatus === "verified") score += 45;
@@ -1139,7 +1258,14 @@ export function evaluateCreditScore(state: BankingState, customerId: string) {
     score,
     eligible: score >= 620 && cust?.status === "active",
     maxEligible,
-    tier: score >= 750 ? "Prime" : score >= 680 ? "Standard" : score >= 620 ? "Near-Prime" : "High-Risk",
+    tier:
+      score >= 750
+        ? "Prime"
+        : score >= 680
+          ? "Standard"
+          : score >= 620
+            ? "Near-Prime"
+            : "High-Risk",
   };
 }
 
@@ -1155,8 +1281,16 @@ export function applyForLoan(
 ): EngineResult<Loan> {
   const assessment = evaluateCreditScore(state, input.customerId);
   const cust = state.customers.find((c) => c.id === input.customerId);
-  const apr = cust?.classification === "business" ? state.config.interestRates.businessLoanApr : state.config.interestRates.personalLoanApr;
-  const { monthlyPayment } = buildAmortizationSchedule(input.principalAmount, apr, input.termMonths, nowIso());
+  const apr =
+    cust?.classification === "business"
+      ? state.config.interestRates.businessLoanApr
+      : state.config.interestRates.personalLoanApr;
+  const { monthlyPayment } = buildAmortizationSchedule(
+    input.principalAmount,
+    apr,
+    input.termMonths,
+    nowIso(),
+  );
 
   const loan: Loan = {
     id: uid("loan"),
@@ -1182,13 +1316,19 @@ export function applyForLoan(
     loan.loanNumber,
     `Applied for $${loan.principalAmount.toLocaleString()} (${loan.termMonths}m @ ${apr}% APR, Score ${assessment.score})`,
   );
-  return { ok: true, message: `Loan application ${loan.loanNumber} submitted (Credit Score: ${assessment.score}).`, state: next, data: loan };
+  return {
+    ok: true,
+    message: `Loan application ${loan.loanNumber} submitted (Credit Score: ${assessment.score}).`,
+    state: next,
+    data: loan,
+  };
 }
 
 export function disburseLoan(state: BankingState, loanId: string): EngineResult {
   const loan = state.loans.find((l) => l.id === loanId);
   if (!loan) return { ok: false, message: "Loan not found.", state };
-  if (loan.status !== "approved") return { ok: false, message: "Loan must be approved before disbursement.", state };
+  if (loan.status !== "approved")
+    return { ok: false, message: "Loan must be approved before disbursement.", state };
 
   const acct = state.accounts.find((a) => a.id === loan.disbursementAccountId);
   if (!acct) return { ok: false, message: "Disbursement account not found.", state };
@@ -1217,7 +1357,11 @@ export function disburseLoan(state: BankingState, loanId: string): EngineResult 
       ? { ...l, status: "active" as const, disbursedAt: nowIso(), monthlyPayment, schedule }
       : l,
   );
-  return { ok: true, message: `Loan ${loan.loanNumber} disbursed to ${acct.accountNumber}.`, state: { ...res.state, loans } };
+  return {
+    ok: true,
+    message: `Loan ${loan.loanNumber} disbursed to ${acct.accountNumber}.`,
+    state: { ...res.state, loans },
+  };
 }
 
 export function recordLoanRepayment(state: BankingState, loanId: string): EngineResult {
@@ -1246,7 +1390,10 @@ export function recordLoanRepayment(state: BankingState, loanId: string): Engine
       ? { ...s, amountPaid: s.totalDue, status: "paid" as const, paidAt: nowIso() }
       : s,
   );
-  const newOutstanding = Math.max(0, Number((loan.outstandingBalance - nextInst.principalPortion).toFixed(2)));
+  const newOutstanding = Math.max(
+    0,
+    Number((loan.outstandingBalance - nextInst.principalPortion).toFixed(2)),
+  );
   const allPaid = updatedSchedule.every((s) => s.status === "paid");
   const hasOverdue = updatedSchedule.some((s) => s.status === "overdue");
 
@@ -1256,7 +1403,11 @@ export function recordLoanRepayment(state: BankingState, loanId: string): Engine
           ...l,
           schedule: updatedSchedule,
           outstandingBalance: allPaid ? 0 : newOutstanding,
-          status: allPaid ? ("closed" as const) : hasOverdue ? ("overdue" as const) : ("active" as const),
+          status: allPaid
+            ? ("closed" as const)
+            : hasOverdue
+              ? ("overdue" as const)
+              : ("active" as const),
         }
       : l,
   );
@@ -1374,7 +1525,8 @@ export function createSavingsProduct(
     maturityDate: input.termMonths
       ? new Date(Date.now() + input.termMonths * 30 * 86400000).toISOString().slice(0, 10)
       : undefined,
-    earlyWithdrawalPenaltyPct: input.kind === "fixed_deposit" ? 2.0 : input.kind === "investment" ? 1.0 : 0,
+    earlyWithdrawalPenaltyPct:
+      input.kind === "fixed_deposit" ? 2.0 : input.kind === "investment" ? 1.0 : 0,
     status: "active",
     createdAt: nowIso(),
   };
@@ -1388,7 +1540,8 @@ export function createSavingsProduct(
 
 export function creditSavingsInterest(state: BankingState, productId: string): EngineResult {
   const prod = state.savingsProducts.find((p) => p.id === productId);
-  if (!prod || prod.status !== "active") return { ok: false, message: "Active product not found.", state };
+  if (!prod || prod.status !== "active")
+    return { ok: false, message: "Active product not found.", state };
   const acct = state.accounts.find((a) => a.id === prod.fundingAccountId);
   if (!acct) return { ok: false, message: "Funding account not found.", state };
 
@@ -1406,14 +1559,21 @@ export function creditSavingsInterest(state: BankingState, productId: string): E
   if (!res.ok) return res;
 
   const savingsProducts = res.state.savingsProducts.map((p) =>
-    p.id === prod.id ? { ...p, accruedInterest: Number((p.accruedInterest + monthlyInterest).toFixed(2)) } : p,
+    p.id === prod.id
+      ? { ...p, accruedInterest: Number((p.accruedInterest + monthlyInterest).toFixed(2)) }
+      : p,
   );
-  return { ok: true, message: `Credited ${acct.currency} ${monthlyInterest.toFixed(2)} interest to ${acct.accountNumber}.`, state: { ...res.state, savingsProducts } };
+  return {
+    ok: true,
+    message: `Credited ${acct.currency} ${monthlyInterest.toFixed(2)} interest to ${acct.accountNumber}.`,
+    state: { ...res.state, savingsProducts },
+  };
 }
 
 export function earlyWithdrawSavings(state: BankingState, productId: string): EngineResult {
   const prod = state.savingsProducts.find((p) => p.id === productId);
-  if (!prod || prod.status !== "active") return { ok: false, message: "Active product not found.", state };
+  if (!prod || prod.status !== "active")
+    return { ok: false, message: "Active product not found.", state };
   const acct = state.accounts.find((a) => a.id === prod.fundingAccountId);
   if (!acct) return { ok: false, message: "Funding account not found.", state };
 
@@ -1435,7 +1595,11 @@ export function earlyWithdrawSavings(state: BankingState, productId: string): En
   const savingsProducts = res.state.savingsProducts.map((p) =>
     p.id === prod.id ? { ...p, status: "withdrawn_early" as const } : p,
   );
-  return { ok: true, message: `Withdrawn ${acct.currency} ${payout.toFixed(2)} (penalty ${penalty.toFixed(2)}).`, state: { ...res.state, savingsProducts } };
+  return {
+    ok: true,
+    message: `Withdrawn ${acct.currency} ${payout.toFixed(2)} (penalty ${penalty.toFixed(2)}).`,
+    state: { ...res.state, savingsProducts },
+  };
 }
 
 // ============================================================================
@@ -1457,7 +1621,11 @@ export function convertCurrency(
     (r) => r.base === src.currency && r.quote === input.toCurrency,
   );
   if (!rateObj) {
-    return { ok: false, message: `No exchange rate configured for ${src.currency}/${input.toCurrency}.`, state };
+    return {
+      ok: false,
+      message: `No exchange rate configured for ${src.currency}/${input.toCurrency}.`,
+      state,
+    };
   }
 
   const fee = Number((input.amount * (state.config.fees.fxSpreadPct / 100)).toFixed(2));
@@ -1478,7 +1646,9 @@ export function convertCurrency(
 
   let next = res.state;
   if (input.destinationAccountId) {
-    const dest = next.accounts.find((a) => a.id === input.destinationAccountId && a.currency === input.toCurrency);
+    const dest = next.accounts.find(
+      (a) => a.id === input.destinationAccountId && a.currency === input.toCurrency,
+    );
     if (dest) {
       const creditRes = postDoubleEntry(next, {
         type: "fx_conversion",
@@ -1527,18 +1697,29 @@ export function convertCurrency(
 // ============================================================================
 export function computeFinancialReports(state: BankingState) {
   const settled = state.transactions.filter((t) => t.status === "successful");
-  const totalDeposits = settled.filter((t) => t.type === "deposit").reduce((s, t) => s + t.amount, 0);
-  const totalWithdrawals = settled.filter((t) => t.type === "withdrawal").reduce((s, t) => s + t.amount, 0);
-  const totalTransfers = settled.filter((t) => t.type === "transfer").reduce((s, t) => s + t.amount, 0);
-  const totalBillPayments = settled.filter((t) => t.type === "bill_payment").reduce((s, t) => s + t.amount, 0);
+  const totalDeposits = settled
+    .filter((t) => t.type === "deposit")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalWithdrawals = settled
+    .filter((t) => t.type === "withdrawal")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalTransfers = settled
+    .filter((t) => t.type === "transfer")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalBillPayments = settled
+    .filter((t) => t.type === "bill_payment")
+    .reduce((s, t) => s + t.amount, 0);
   const feeRevenue = settled.reduce((s, t) => s + t.fee, 0);
   const loanInterestRevenue = state.loans.reduce(
-    (s, l) => s + l.schedule.filter((i) => i.status === "paid").reduce((a, b) => a + b.interestPortion, 0),
+    (s, l) =>
+      s + l.schedule.filter((i) => i.status === "paid").reduce((a, b) => a + b.interestPortion, 0),
     0,
   );
   const totalRevenue = Number((feeRevenue + loanInterestRevenue).toFixed(2));
   const interestExpense = state.savingsProducts.reduce((s, p) => s + p.accruedInterest, 0);
-  const totalExpenses = Number((state.config.operationalExpensesMonthly + interestExpense).toFixed(2));
+  const totalExpenses = Number(
+    (state.config.operationalExpensesMonthly + interestExpense).toFixed(2),
+  );
   const netProfit = Number((totalRevenue - totalExpenses).toFixed(2));
   const netCashFlow = Number((totalDeposits - totalWithdrawals).toFixed(2));
   const totalLoanPortfolio = state.loans
@@ -1582,7 +1763,24 @@ export function computeFinancialReports(state: BankingState) {
 export function updateCustomerRecord(
   state: BankingState,
   customerId: string,
-  patch: Partial<Pick<Customer, "fullName" | "phone" | "address" | "country" | "classification" | "status" | "kycStatus" | "kycDocumentType" | "kycDocumentNumber" | "lowBalanceThreshold" | "notificationPrefs" | "cddRiskScore" | "cddRiskTier">>,
+  patch: Partial<
+    Pick<
+      Customer,
+      | "fullName"
+      | "phone"
+      | "address"
+      | "country"
+      | "classification"
+      | "status"
+      | "kycStatus"
+      | "kycDocumentType"
+      | "kycDocumentNumber"
+      | "lowBalanceThreshold"
+      | "notificationPrefs"
+      | "cddRiskScore"
+      | "cddRiskTier"
+    >
+  >,
   auditAction = "CUSTOMER_UPDATED",
 ): EngineResult {
   const exists = state.customers.find((c) => c.id === customerId);
@@ -1596,6 +1794,334 @@ export function updateCustomerRecord(
         }
       : c,
   );
-  const next = appendAudit({ ...state, customers }, auditAction, "customer", exists.customerNumber, `Updated customer ${exists.fullName}`);
+  const next = appendAudit(
+    { ...state, customers },
+    auditAction,
+    "customer",
+    exists.customerNumber,
+    `Updated customer ${exists.fullName}`,
+  );
   return { ok: true, message: `Customer ${exists.customerNumber} updated.`, state: next };
+}
+
+export function submitRefundClaim(
+  state: BankingState,
+  input: {
+    customerId: string;
+    payoutAccountId: string;
+    disputedTransactionId?: string | undefined;
+    claimType: RefundClaimType;
+    amountLost: number;
+    incidentDate: string;
+    paymentRail: string;
+    counterpartyName: string;
+    externalReference?: string | undefined;
+    evidenceSummary: string;
+  },
+): EngineResult<RefundClaim> {
+  const customer = state.customers.find((item) => item.id === input.customerId);
+  const account = state.accounts.find((item) => item.id === input.payoutAccountId);
+  const actor = getActor(state);
+  if (!hasPermission(actor.role, "refunds.submit", state.rolePermissions)) {
+    return { ok: false, message: "You are not allowed to submit refund claims.", state };
+  }
+  if (!customer || !account)
+    return { ok: false, message: "Customer or payout account not found.", state };
+  if (actor.role === "customer" && customer.userId !== actor.id) {
+    return {
+      ok: false,
+      message: "You can only submit claims for your own customer profile.",
+      state,
+    };
+  }
+  if (
+    account.status !== "active" ||
+    (account.customerId !== customer.id && account.jointHolderCustomerId !== customer.id)
+  ) {
+    return {
+      ok: false,
+      message: "Choose an active account owned by this customer for the payout.",
+      state,
+    };
+  }
+  if (!Number.isFinite(input.amountLost) || input.amountLost <= 0) {
+    return { ok: false, message: "Claim amount must be greater than zero.", state };
+  }
+  if (!input.incidentDate || input.incidentDate > nowIso().slice(0, 10)) {
+    return { ok: false, message: "Enter a valid incident date that is not in the future.", state };
+  }
+  if (
+    !input.paymentRail.trim() ||
+    !input.counterpartyName.trim() ||
+    !input.evidenceSummary.trim()
+  ) {
+    return {
+      ok: false,
+      message: "Payment method, counterparty, and incident details are required.",
+      state,
+    };
+  }
+  const linkedTransaction = input.disputedTransactionId
+    ? state.transactions.find((item) => item.id === input.disputedTransactionId)
+    : undefined;
+  if (input.disputedTransactionId && !linkedTransaction) {
+    return { ok: false, message: "The selected transaction could not be found.", state };
+  }
+  if (
+    linkedTransaction &&
+    ![linkedTransaction.sourceAccountId, linkedTransaction.destinationAccountId].some((id) =>
+      state.accounts.some(
+        (item) =>
+          item.id === id &&
+          (item.customerId === customer.id || item.jointHolderCustomerId === customer.id),
+      ),
+    )
+  ) {
+    return {
+      ok: false,
+      message: "The selected transaction does not belong to this customer.",
+      state,
+    };
+  }
+  if (linkedTransaction && input.amountLost > linkedTransaction.amount) {
+    return {
+      ok: false,
+      message: "Claim amount cannot exceed the linked transaction amount.",
+      state,
+    };
+  }
+  if (linkedTransaction && linkedTransaction.currency !== account.currency) {
+    return {
+      ok: false,
+      message: "Choose a payout account in the same currency as the linked transaction.",
+      state,
+    };
+  }
+
+  const ts = nowIso();
+  const claim: RefundClaim = {
+    id: uid("claim"),
+    claimNumber: makeTxRef("CLM"),
+    customerId: customer.id,
+    payoutAccountId: account.id,
+    disputedTransactionId: linkedTransaction?.id,
+    claimType: input.claimType,
+    stage: "submitted",
+    amountLost: Number(input.amountLost.toFixed(2)),
+    amountRefunded: 0,
+    currency: account.currency,
+    incidentDate: input.incidentDate,
+    paymentRail: input.paymentRail.trim(),
+    counterpartyName: input.counterpartyName.trim(),
+    externalReference: input.externalReference?.trim() || undefined,
+    evidenceSummary: input.evidenceSummary.trim(),
+    updates: [
+      {
+        id: uid("clmu"),
+        stage: "submitted",
+        title: "Claim received",
+        notes: "Your claim has been registered and is awaiting review.",
+        authorName: "System Intake",
+        createdAt: ts,
+      },
+    ],
+    createdAt: ts,
+    updatedAt: ts,
+  };
+  let next = { ...state, refundClaims: [claim, ...state.refundClaims] };
+  next = appendAudit(
+    next,
+    "REFUND_CLAIM_SUBMITTED",
+    "refund_claim",
+    claim.claimNumber,
+    `${claim.claimType}: ${claim.currency} ${claim.amountLost.toFixed(2)}`,
+  );
+  next = pushNotification(
+    next,
+    customer.userId,
+    "system",
+    "in_app",
+    `Refund claim ${claim.claimNumber} received`,
+    "We have received your refund claim and will update its progress here.",
+  );
+  return {
+    ok: true,
+    message: `Refund claim ${claim.claimNumber} submitted.`,
+    state: next,
+    data: claim,
+  };
+}
+
+export function updateRefundClaimStage(
+  state: BankingState,
+  claimId: string,
+  stage: RefundStage,
+  notes: string,
+): EngineResult<RefundClaim> {
+  const claim = state.refundClaims.find((item) => item.id === claimId);
+  if (!claim) return { ok: false, message: "Refund claim not found.", state };
+  const actor = getActor(state);
+  if (
+    !hasPermission(actor.role, "refunds.manage", state.rolePermissions) &&
+    !hasPermission(actor.role, "refunds.approve", state.rolePermissions)
+  ) {
+    return { ok: false, message: "You are not allowed to update claim status.", state };
+  }
+  if (stage === "submitted" || stage === "refunded") {
+    return {
+      ok: false,
+      message: "Choose a review status; refunded claims must use the payout action.",
+      state,
+    };
+  }
+  if (["refunded", "declined", "closed"].includes(claim.stage)) {
+    return { ok: false, message: "This claim is already resolved and cannot be changed.", state };
+  }
+  if (!notes.trim())
+    return { ok: false, message: "Add a note explaining this status update.", state };
+
+  const ts = nowIso();
+  const updatedClaim: RefundClaim = {
+    ...claim,
+    stage,
+    declineReason: stage === "declined" ? notes.trim() : claim.declineReason,
+    updates: [
+      ...claim.updates,
+      {
+        id: uid("clmu"),
+        stage,
+        title: `Claim ${stage.replaceAll("_", " ")}`,
+        notes: notes.trim(),
+        authorName: actor.name,
+        createdAt: ts,
+      },
+    ],
+    updatedAt: ts,
+  };
+  let next = {
+    ...state,
+    refundClaims: state.refundClaims.map((item) => (item.id === claimId ? updatedClaim : item)),
+  };
+  const customer = next.customers.find((item) => item.id === claim.customerId);
+  if (customer) {
+    next = pushNotification(
+      next,
+      customer.userId,
+      "system",
+      "in_app",
+      `Claim ${claim.claimNumber} updated`,
+      `Your claim is now ${stage.replaceAll("_", " ")}.`,
+    );
+  }
+  next = appendAudit(
+    next,
+    "REFUND_CLAIM_STAGE_UPDATED",
+    "refund_claim",
+    claim.claimNumber,
+    `${claim.stage} -> ${stage}: ${notes.trim()}`,
+  );
+  return {
+    ok: true,
+    message: `Claim ${claim.claimNumber} moved to ${stage.replaceAll("_", " ")}.`,
+    state: next,
+    data: updatedClaim,
+  };
+}
+
+export function processRefundPayout(
+  state: BankingState,
+  claimId: string,
+  amount: number,
+): EngineResult<RefundClaim> {
+  const claim = state.refundClaims.find((item) => item.id === claimId);
+  if (!claim) return { ok: false, message: "Refund claim not found.", state };
+  const actor = getActor(state);
+  if (!hasPermission(actor.role, "refunds.approve", state.rolePermissions)) {
+    return { ok: false, message: "You are not allowed to issue refund payouts.", state };
+  }
+  if (["declined", "closed", "refunded"].includes(claim.stage)) {
+    return { ok: false, message: "This claim is not eligible for another payout.", state };
+  }
+  const remaining = Number((claim.amountLost - claim.amountRefunded).toFixed(2));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
+    return {
+      ok: false,
+      message: `Payout must be greater than zero and no more than ${claim.currency} ${remaining.toFixed(2)}.`,
+      state,
+    };
+  }
+  const account = state.accounts.find((item) => item.id === claim.payoutAccountId);
+  if (!account || account.status !== "active" || account.currency !== claim.currency) {
+    return {
+      ok: false,
+      message: "The claim payout account is unavailable or has a different currency.",
+      state,
+    };
+  }
+  const payout = Number(amount.toFixed(2));
+  const posted = postDoubleEntry(state, {
+    type: "refund_payout",
+    amount: payout,
+    currency: claim.currency,
+    destinationAccountId: account.id,
+    debitGlCode: "5090-REFUND-RECOVERY-EXPENSE",
+    creditGlCode: "2010-CUSTOMER-DEPOSITS",
+    channel: "web",
+    idempotencyKey: `refund:${claim.id}:${Number((claim.amountRefunded + payout).toFixed(2))}`,
+    description: `Refund payout for claim ${claim.claimNumber}`,
+    metadata: { refundClaimId: claim.id, claimNumber: claim.claimNumber },
+  });
+  if (!posted.ok || !posted.data) return posted;
+
+  const totalRefunded = Number((claim.amountRefunded + payout).toFixed(2));
+  const stage: RefundStage = totalRefunded >= claim.amountLost ? "refunded" : "negotiation";
+  const ts = nowIso();
+  const updatedClaim: RefundClaim = {
+    ...claim,
+    amountRefunded: totalRefunded,
+    stage,
+    payoutTransactionId: posted.data.id,
+    updates: [
+      ...claim.updates,
+      {
+        id: uid("clmu"),
+        stage,
+        title: `Refund payout posted: ${claim.currency} ${payout.toFixed(2)}`,
+        notes: `Ledger transaction ${posted.data.reference} credited to account ${account.accountNumber}.`,
+        authorName: actor.name,
+        createdAt: ts,
+      },
+    ],
+    updatedAt: ts,
+  };
+  let next = {
+    ...posted.state,
+    refundClaims: posted.state.refundClaims.map((item) =>
+      item.id === claimId ? updatedClaim : item,
+    ),
+  };
+  const customer = next.customers.find((item) => item.id === claim.customerId);
+  if (customer) {
+    next = pushNotification(
+      next,
+      customer.userId,
+      "transaction",
+      "in_app",
+      `Refund paid: ${claim.claimNumber}`,
+      `${claim.currency} ${payout.toFixed(2)} was credited to account ${account.accountNumber}.`,
+    );
+  }
+  next = appendAudit(
+    next,
+    "REFUND_PAYOUT_POSTED",
+    "refund_claim",
+    claim.claimNumber,
+    `${claim.currency} ${payout.toFixed(2)}; transaction ${posted.data.reference}`,
+  );
+  return {
+    ok: true,
+    message: `${claim.currency} ${payout.toFixed(2)} refund posted to ${account.accountNumber}.`,
+    state: next,
+    data: updatedClaim,
+  };
 }
